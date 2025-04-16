@@ -85,9 +85,9 @@ WSGI_APPLICATION = 'ordering_system.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': config('ordering_system'),
-        'USER': config('postgres'),
-        'PASSWORD': config('Dwarf123'),
+        'NAME': config('DB_NAME', default='ordering_system'),  
+        'USER': config('DB_USER', default='postgres'),  
+        'PASSWORD': config('DB_PASSWORD', default='Dwarf123'),  
         'HOST': config('DB_HOST', default='localhost'),
         'PORT': config('DB_PORT', default='5432'),
     }
