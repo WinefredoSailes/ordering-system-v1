@@ -44,6 +44,9 @@ INSTALLED_APPS = [
     'disruptions',  
     'accounts',
     'deliveries',
+    'rest_framework',
+    'corsheaders',
+
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -56,7 +59,10 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
 ]
+
+CORS_ALLOW_ALL_ORIGINS = True
 
 ROOT_URLCONF = 'ordering_system.urls'
 

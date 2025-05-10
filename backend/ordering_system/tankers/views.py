@@ -1,3 +1,7 @@
-from django.shortcuts import render
+from rest_framework import viewsets
+from .models import Tanker
+from .serializers import TankerSerializer
 
-# Create your views here.
+class TankerViewSet(viewsets.ModelViewSet):
+    queryset = Tanker.objects.all()
+    serializer_class = TankerSerializer

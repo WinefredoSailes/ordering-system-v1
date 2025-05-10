@@ -1,3 +1,7 @@
-from django.shortcuts import render
+from rest_framework import viewsets
+from .models import Disruption
+from .serializers import DisruptionSerializer
 
-# Create your views here.
+class DisruptionViewSet(viewsets.ModelViewSet):
+    queryset = Disruption.objects.all()
+    serializer_class = DisruptionSerializer
