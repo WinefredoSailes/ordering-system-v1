@@ -77,12 +77,13 @@
     <h2>Select a Tanker</h2>
 
     <div class="tanker-list">
-        <a href="{% url 'tanker_compartment_view' tanker_id=1 %}" class="tanker">Tanker 1</a>
-        <a href="{% url 'tanker_compartment_view' tanker_id=2 %}" class="tanker">Tanker 2</a>
-        <a href="{% url 'tanker_compartment_view' tanker_id=3 %}" class="tanker">Tanker 3</a>
-        <a href="{% url 'tanker_compartment_view' tanker_id=4 %}" class="tanker">Tanker 4</a>
-        <a href="{% url 'tanker_compartment_view' tanker_id=5 %}" class="tanker">Tanker 5</a>
-    </div>
+    {% for tanker in tankers %}
+        <a href="{% url 'tanker_compartment_view' tanker_id=tanker.id %}" class="tanker">{{ tanker.name }}</a>
+    {% empty %}
+        <p>No tankers available.</p>
+    {% endfor %}
+</div>
+
 
 </body>
 </html>

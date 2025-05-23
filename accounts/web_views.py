@@ -1,7 +1,8 @@
 from django.http import HttpResponseForbidden
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .utils import role_required
+from tankers.models import Tanker
 
 # === ROLE REDIRECT ===
 @login_required
@@ -25,14 +26,17 @@ def customer_dashboard(request):
 
 @role_required('customer')
 def tanker_selection_view(request):
-    # Eventually pass tankers list here
-    return render(request, 'customer/tanker_selection.html')
+    tankers = Tanker.objects.all()
+    return render(request, 'customer/tanker_selection.html', {'tankers': tankers})
 
 @role_required('customer')
 def tanker_compartment_view(request, tanker_id):
-    # Static/dummy for now
-    return render(request, 'customer/compartment_view.html', {'tanker_id': tanker_id})
-
+    tanker = get_object_or_404(Tanker, id=tanker_id)
+    compartments = range(1, tanker.compartments + 1)  # 1-based index
+    return render(request, 'customer/compartment_view.html', {
+        'tanker': tanker,
+        'compartments': compartments,
+    })
 @role_required('customer')
 def customer_orders(request):
     return render(request, 'customer/orders.html')

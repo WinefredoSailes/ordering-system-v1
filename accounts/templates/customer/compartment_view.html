@@ -79,34 +79,16 @@
         </form>
     </div>
 
-    <h1>Tanker Compartments for MAW7645</h1>
+    <h1>Tanker Compartments for {{ tanker.name }}</h1>
 
-    <div class="compartments">
+<div class="compartments">
+    {% for num in compartments %}
         <div class="compartment">
-            <h3>Compartment 1</h3>
+            <h3>Compartment {{ num }}</h3>
             <p>Capacity: 1000L</p>
         </div>
-        <div class="compartment">
-            <h3>Compartment 2</h3>
-            <p>Capacity: 1000L</p>
-        </div>
-        <div class="compartment">
-            <h3>Compartment 3</h3>
-            <p>Capacity: 1000L</p>
-        </div>
-        <div class="compartment">
-            <h3>Compartment 4</h3>
-            <p>Capacity: 1000L</p>
-        </div>
-        <div class="compartment">
-            <h3>Compartment 5</h3>
-            <p>Capacity: 1000L</p>
-        </div>
-        <div class="compartment">
-            <h3>Compartment 6</h3>
-            <p>Capacity: 1000L</p>
-        </div>
-    </div>
+    {% endfor %}
+</div>
 
 </body>
 </html>
