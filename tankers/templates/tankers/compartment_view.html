@@ -50,8 +50,8 @@
         .compartment {
             background-color: #2980b9;
             color: white;
-            padding: 20px;
-            border-radius: 10px;
+            padding: 10px;
+            border-radius: 5px;
             text-align: center;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
             user-select: none;
@@ -84,8 +84,10 @@
 <div class="compartments">
     {% for num in compartments %}
         <div class="compartment">
-            <h3>Compartment {{ num }}</h3>
-            <p>Capacity: 1000L</p>
+            <h3>{{ num }}</h3>
+            <p>XCS</p>
+            <p>REG</p>
+            <p>ADO</p>
         </div>
     {% endfor %}
 </div>

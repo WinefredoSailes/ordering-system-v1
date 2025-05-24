@@ -28,9 +28,8 @@ urlpatterns = [
 
     path('logout/', LogoutGetAllowedView.as_view(next_page='login'), name='logout'),
 
-    # For tanker selection and compartments
-    path('dashboard/customer/tankers/', web_views.tanker_selection_view, name='tanker_selection'),
-    path('dashboard/customer/tankers/<int:tanker_id>/', web_views.tanker_compartment_view, name='tanker_compartment_view'),
+    # Delegate tanker views to tankers app
+    path('dashboard/customer/tankers/', include('tankers.urls')),
 
 
 ]
