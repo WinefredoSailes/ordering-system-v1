@@ -24,13 +24,18 @@ urlpatterns = [
     path('dashboard/maintenance/', web_views.maintenance_dashboard, name='maintenance_dashboard'),
 
     # API routes
-    path('api/', include('api_urls')),
+    path('api/', include('ordering_system.api_urls')),
+
 
     path('logout/', LogoutGetAllowedView.as_view(next_page='login'), name='logout'),
 
     # Delegate tanker views to tankers app
-    path('dashboard/customer/tankers/', include('tankers.urls')),
+    path('dashboard/customer/tankers/', include(('tankers.urls', 'tankers'), namespace='tankers')),
 
+    # order views to orders app
+    path('dashboard/customer/orders/', include(('orders.urls', 'orders'), namespace='orders')),
+
+    path('', include('accounts.urls', namespace='accounts')),
 
 ]
 

@@ -1,21 +1,20 @@
 from django.db import models
-from django.conf import settings
+from tankers.models import Tanker, Compartment
+from accounts.models import User
 
 class Order(models.Model):
-    COMPARTMENT_CHOICES = [
-        ('regular', 'Regular'),
+    FUEL_CHOICES = [
         ('premium', 'Premium'),
+        ('regular', 'Regular'),
         ('diesel', 'Diesel'),
     ]
 
-    tanker = models.ForeignKey('tankers.Tanker', on_delete=models.CASCADE)
-    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    compartments_ordered = models.JSONField()  # Example: {"compartment_1": "diesel", "compartment_2": "premium"}
-    created_at = models.DateTimeField(auto_now_add=True)
-    is_paid = models.BooleanField(default=False)
-    is_approved = models.BooleanField(default=False)
-    locked = models.BooleanField(default=False)
-    canceled = models.BooleanField(default=False)
-
+    customer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders')
+    tanker = models.ForeignKey(Tanker, on_delete=models.PROTECT)
+    compartment = models.ForeignKey(Compartment, on_delete=models.PROTECT, default=1)
+    fuel_type = models.CharField(max_length=10, choices=FUEL_CHOICES, default='premium')
+    quantity = models.FloatField(default=0)
+    order_date = models.DateTimeField(auto_now_add=True)
+    is_delivered = models.BooleanField(default=False) 
     def __str__(self):
-        return f"Order #{self.id} - {'Paid' if self.is_paid else 'Unpaid'}"
+        return f"Order #{self.id} - {self.fuel_type} by {self.customer.username}"

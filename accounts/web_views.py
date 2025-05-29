@@ -22,7 +22,7 @@ def role_redirect_view(request):
 @role_required('customer')
 def customer_dashboard(request):
     # Alias for tanker selection
-    return redirect('tanker_selection')
+    return redirect('tankers:tanker_selection')
 
 @role_required('customer')
 def tanker_selection_view(request):

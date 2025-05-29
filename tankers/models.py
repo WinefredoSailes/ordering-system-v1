@@ -1,18 +1,19 @@
+# tankers/models.py
+
 from django.db import models
 
 class Tanker(models.Model):
     name = models.CharField(max_length=100)
-    route_plan = models.CharField(max_length=100)
-    compartments = models.IntegerField(choices=[(6, '6'), (8, '8'), (10, '10'), (12, '12'), (15, '15'), (24, '24')])
-    status = models.CharField(
-        max_length=50,
-        choices=[
-            ('available', 'Available'),
-            ('disrupted', 'Disrupted'),
-            ('ready', 'Ready'),
-        ],
-        default='available'
-    )
+    # other tanker fields
 
     def __str__(self):
-        return f"{self.name} ({self.compartments} Compartments)"
+        return self.name
+
+class Compartment(models.Model):
+    tanker = models.ForeignKey(Tanker, on_delete=models.CASCADE, related_name='compartments')
+    compartment_number = models.IntegerField(default=1)  # or a CharField if you want codes/names
+    capacity = models.FloatField()
+    is_full = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"Compartment {self.compartment_number} of {self.tanker.name}"

@@ -78,7 +78,10 @@
 
     <div class="tanker-list">
     {% for tanker in tankers %}
-        <a href="{% url 'tanker_compartment_view' tanker_id=tanker.id %}" class="tanker">{{ tanker.name }}</a>
+        <a href="{% url 'tankers:tanker_compartment_view' tanker_id=tanker.id %}" class="tanker">
+             {{ tanker.name }}
+        </a>
+
     {% empty %}
         <p>No tankers available.</p>
     {% endfor %}

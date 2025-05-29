@@ -1,0 +1,15 @@
+<h1>Your Orders</h1>
+
+{% if orders %}
+  <ul>
+    {% for order in orders %}
+      <li>
+        Order #{{ order.id }} - {{ order.fuel_type }} - {{ order.quantity }} liters - Tanker: {{ order.tanker.name }} - Compartment: {{ order.compartment.compartment_number }}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>You have no orders yet.</p>
+{% endif %}
+
+<a href="{% url 'tankers:tanker_selection' %}">Select Tanker</a>
