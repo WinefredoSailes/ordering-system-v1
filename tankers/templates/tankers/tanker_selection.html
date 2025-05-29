@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Select a Tanker</title>
@@ -63,8 +64,30 @@
         .logout-btn button:hover {
             background-color: #e74c3c;
         }
+
+
+        .back-btn {
+            display: inline-block;
+            background-color: #e67e22;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 12px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            margin-bottom: 30px;
+        }
+
+        .back-btn:hover {
+            background-color: #d35400;
+            transform: scale(1.05);
+        }
     </style>
 </head>
+
 <body>
 
     <div class="logout-btn">
@@ -73,20 +96,23 @@
             <button type="submit">Logout</button>
         </form>
     </div>
-
+    <a href="javascript:history.back()" class="back-btn">Go Back</a>
     <h2>Select a Tanker</h2>
 
+
+
     <div class="tanker-list">
-    {% for tanker in tankers %}
+        {% for tanker in tankers %}
         <a href="{% url 'tankers:tanker_compartment_view' tanker_id=tanker.id %}" class="tanker">
-             {{ tanker.name }}
+            {{ tanker.name }}
         </a>
 
-    {% empty %}
+        {% empty %}
         <p>No tankers available.</p>
-    {% endfor %}
-</div>
+        {% endfor %}
+    </div>
 
 
 </body>
+
 </html>

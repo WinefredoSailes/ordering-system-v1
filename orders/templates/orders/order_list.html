@@ -1,4 +1,11 @@
+  <div class="logout-btn">
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    </div>
 <h1>Your Orders</h1>
+    <a href="javascript:history.back()">Go Back</a>
 
 {% if orders %}
   <ul>
