@@ -4,15 +4,8 @@
 
 {% block content %}
 
-<div class="logout-btn">
-    <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-    </form>
-</div>
 
 <h1>Create Order for {{ tanker.name }} - {{ compartment.compartment_number }}</h1>
-<a href="javascript:history.back()">Go Back</a>
 
 {% if error %}
 <p style="color:red;">{{ error }}</p>
@@ -37,6 +30,6 @@
     <button type="submit">Place Order</button>
 </form>
 
-<a href="{% url 'orders:order_list' %}">Back to Order List</a>
+<!-- <a href="{% url 'orders:order_list' %}">Back to Order List</a> -->
 
 {% endblock %}
