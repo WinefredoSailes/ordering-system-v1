@@ -1,32 +1,42 @@
-    <div class="logout-btn">
-        <form method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit">Logout</button>
-        </form>
-    </div>
+{% extends 'base.html' %}
+
+{% block title %}Create Order{% endblock %}
+
+{% block content %}
+
+<div class="logout-btn">
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+</div>
+
 <h1>Create Order for {{ tanker.name }} - {{ compartment.compartment_number }}</h1>
-    <a href="javascript:history.back()">Go Back</a>
+<a href="javascript:history.back()">Go Back</a>
 
 {% if error %}
 <p style="color:red;">{{ error }}</p>
 {% endif %}
 
 <form method="post">
-  {% csrf_token %}
-  <label for="fuel_type">Fuel Type:</label>
-  <select name="fuel_type" id="fuel_type" required>
-    <option value="">-- Select --</option>
-    {% for code, label in fuel_choices %}
-      <option value="{{ code }}" {% if fuel_type == code %}selected{% endif %}>{{ label }}</option>
-    {% endfor %}
-  </select>
-  <br><br>
+    {% csrf_token %}
+    <label for="fuel_type">Fuel Type:</label>
+    <select name="fuel_type" id="fuel_type" required>
+        <option value="">-- Select --</option>
+        {% for code, label in fuel_choices %}
+        <option value="{{ code }}"{% if fuel_type == code %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <br><br>
 
-  <label for="quantity">Quantity (max {{ compartment.capacity }} liters):</label>
-  <input type="number" step="0.01" min="0" max="{{ compartment.capacity }}" name="quantity" id="quantity" value="{{ quantity|default:'' }}" required>
-  <br><br>
+    <label for="quantity">Quantity (max {{ compartment.capacity }} liters):</label>
+    <input type="number" step="0.01" min="0" max="{{ compartment.capacity }}" name="quantity" id="quantity"
+        value="{{ quantity|default:'' }}" required>
+    <br><br>
 
-  <button type="submit">Place Order</button>
+    <button type="submit">Place Order</button>
 </form>
 
 <a href="{% url 'orders:order_list' %}">Back to Order List</a>
+
+{% endblock %}

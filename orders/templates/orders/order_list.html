@@ -1,22 +1,31 @@
-  <div class="logout-btn">
-        <form method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit">Logout</button>
-        </form>
-    </div>
+{% extends 'base.html' %}
+
+{% block title %}Create Order{% endblock %}
+
+{% block content %}
+
+<div class="logout-btn">
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit">Logout</button>
+  </form>
+</div>
 <h1>Your Orders</h1>
-    <a href="javascript:history.back()">Go Back</a>
+<a href="javascript:history.back()">Go Back</a>
 
 {% if orders %}
-  <ul>
-    {% for order in orders %}
-      <li>
-        Order #{{ order.id }} - {{ order.fuel_type }} - {{ order.quantity }} liters - Tanker: {{ order.tanker.name }} - Compartment: {{ order.compartment.compartment_number }}
-      </li>
-    {% endfor %}
-  </ul>
+<ul>
+  {% for order in orders %}
+  <li>
+    Order #{{ order.id }} - {{ order.fuel_type }} - {{ order.quantity }} liters - Tanker: {{ order.tanker.name }} -
+    Compartment: {{ order.compartment.compartment_number }}
+  </li>
+  {% endfor %}
+</ul>
 {% else %}
-  <p>You have no orders yet.</p>
+<p>You have no orders yet.</p>
 {% endif %}
 
 <a href="{% url 'tankers:tanker_selection' %}">Select Tanker</a>
+
+{% endblock %}
