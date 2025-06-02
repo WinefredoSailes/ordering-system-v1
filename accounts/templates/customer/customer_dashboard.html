@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1>Customer Dashboard</h1>
+
+<!-- Profile Card -->
+<div style="background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px;">
+    <h2>Welcome, {{ user.get_full_name|default:user.username }}</h2>
+    <p>Email: {{ user.email }}</p>
+</div>
+
+<!-- Current Order Section -->
+{% if current_order %}
+    <div style="background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px;">
+        <h2>Current Order</h2>
+        <p><strong>Order #:</strong> {{ current_order.id }}</p>
+        <p><strong>Fuel Type:</strong> {{ current_order.fuel_type|title }}</p>
+        <p><strong>Quantity:</strong> {{ current_order.quantity }} L</p>
+        <p><strong>Tanker:</strong> {{ current_order.tanker.name }}</p>
+        <p><strong>Compartment:</strong> {{ current_order.compartment.compartment_number }}</p>
+        <p><strong>Order Date:</strong> {{ current_order.order_date|date:"Y-m-d H:i" }}</p>
+        <p><strong>Delivery Date:</strong>
+            {% if current_order.delivery_date %}
+                {{ current_order.delivery_date|date:"Y-m-d H:i" }}
+            {% else %}
+                <em>Not yet</em>
+            {% endif %}
+        </p>
+        <p><strong>Status:</strong>
+            {% if current_order.is_delivered %}
+                <span style="color: #27ae60; font-weight: bold;">Delivered</span>
+            {% else %}
+                <span style="color: #c0392b; font-weight: bold;">Pending</span>
+            {% endif %}
+        </p>
+    </div>
+{% else %}
+    <p style="margin-bottom: 20px;">You have no active orders.</p>
+{% endif %}
+
+<!-- Action Buttons -->
+<a href="{% url 'tankers:tanker_selection' %}" style="display: inline-block; background-color: #2980b9; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: bold;">Place New Order</a>
+<a href="{% url 'orders:order_list' %}" style="display: inline-block; background-color: #7f8c8d; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: bold; margin-left: 10px;">View Order History</a>
+
+
+{% endblock %}

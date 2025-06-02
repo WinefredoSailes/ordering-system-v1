@@ -3,17 +3,18 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .utils import role_required
 from tankers.models import Tanker
+from orders.models import Order
 
 # === ROLE REDIRECT ===
 @login_required
 def role_redirect_view(request):
     role_redirect_map = {
-        'customer': 'customer_dashboard',
-        'driver': 'driver_dashboard',
-        'cashier': 'cashier_dashboard',
-        'admin': 'admin_dashboard',
-        'maintenance': 'maintenance_dashboard',
-        'hauling': 'hauling_dashboard',
+        'customer': 'accounts:customer_dashboard',
+        # 'driver': 'driver_dashboard',
+        # 'cashier': 'cashier_dashboard',
+        # 'admin': 'admin_dashboard',
+        # 'maintenance': 'maintenance_dashboard',
+        # 'hauling': 'hauling_dashboard',
     }
     return redirect(role_redirect_map.get(request.user.role, 'home'))
 
@@ -21,8 +22,14 @@ def role_redirect_view(request):
 # === CUSTOMER VIEWS ===
 @role_required('customer')
 def customer_dashboard(request):
-    # Alias for tanker selection
-    return redirect('tankers:tanker_selection')
+    current_order = (
+        Order.objects.filter(customer=request.user, is_delivered=False)
+        .order_by('-order_date')
+        .first()
+    )
+    return render(request, 'customer/customer_dashboard.html', {
+        'current_order': current_order
+    })
 
 @role_required('customer')
 def tanker_selection_view(request):
@@ -58,4 +65,3 @@ def maintenance_dashboard(request):
     return render(request, 'dashboard/maintenance.html')
 
 
-# === TODO: CASHIER / ADMIN / HAULING VIEWS ===

@@ -15,6 +15,7 @@ class Order(models.Model):
     fuel_type = models.CharField(max_length=10, choices=FUEL_CHOICES, default='premium')
     quantity = models.FloatField(default=0)
     order_date = models.DateTimeField(auto_now_add=True)
+    delivery_date = models.DateTimeField(null=True, blank=True)
     is_delivered = models.BooleanField(default=False) 
     def __str__(self):
         return f"Order #{self.id} - {self.fuel_type} by {self.customer.username}"

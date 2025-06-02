@@ -1,24 +1,52 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 
-{% block title %}Create Order{% endblock %}
+{% block title %}Your Orders{% endblock %}
 
 {% block content %}
-
 <h1>Your Orders</h1>
 
 {% if orders %}
-<ul>
-  {% for order in orders %}
-  <li>
-    Order #{{ order.id }} - {{ order.fuel_type }} - {{ order.quantity }} liters - Tanker: {{ order.tanker.name }} -
-    Compartment: {{ order.compartment.compartment_number }}
-  </li>
-  {% endfor %}
-</ul>
+<table style="width: 100%; border-collapse: collapse; background-color: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+  <thead style="background-color: #2980b9; color: white;">
+    <tr>
+      <th style="padding: 12px;">Order #</th>
+      <th style="padding: 12px;">Fuel Type</th>
+      <th style="padding: 12px;">Quantity (L)</th>
+      <th style="padding: 12px;">Tanker</th>
+      <th style="padding: 12px;">Compartment</th>
+      <th style="padding: 12px;">Order Date</th>
+      <th style="padding: 12px;">Delivery Date</th>
+      <th style="padding: 12px;">Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for order in orders %}
+    <tr style="border-bottom: 1px solid #ddd;">
+      <td style="padding: 12px; text-align: center;">{{ order.id }}</td>
+      <td style="padding: 12px; text-align: center;">{{ order.fuel_type|title }}</td>
+      <td style="padding: 12px; text-align: center;">{{ order.quantity }}</td>
+      <td style="padding: 12px; text-align: center;">{{ order.tanker.name }}</td>
+      <td style="padding: 12px; text-align: center;">{{ order.compartment.compartment_number }}</td>
+      <td style="padding: 12px; text-align: center;">{{ order.order_date|date:"Y-m-d H:i" }}</td>
+      <td style="padding: 12px; text-align: center;">
+        {% if order.delivery_date %}
+          {{ order.delivery_date|date:"Y-m-d H:i" }}
+        {% else %}
+          <em>Not yet</em>
+        {% endif %}
+      </td>
+      <td style="padding: 12px; text-align: center;">
+        {% if order.is_delivered %}
+          <span style="color: #27ae60; font-weight: bold;">Delivered</span>
+        {% else %}
+          <span style="color: #c0392b; font-weight: bold;">Pending</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
 {% else %}
 <p>You have no orders yet.</p>
 {% endif %}
-
-<!-- <a href="{% url 'tankers:tanker_selection' %}">Select Tanker</a> -->
-
 {% endblock %}
