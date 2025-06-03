@@ -4,28 +4,34 @@
 
 {% block content %}
 
-
 <h1>Create Order for {{ tanker.name }} - {{ compartment.compartment_number }}</h1>
 
-{% if error %}
-<p style="color:red;">{{ error }}</p>
-{% endif %}
-
-<form method="post">
+<form method="post" novalidate>
     {% csrf_token %}
-    <label for="fuel_type">Fuel Type:</label>
-    <select name="fuel_type" id="fuel_type" required>
-        <option value="">-- Select --</option>
-        {% for code, label in fuel_choices %}
-        <option value="{{ code }}"{% if fuel_type == code %} selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-    </select>
-    <br><br>
 
-    <label for="quantity">Quantity (max {{ compartment.capacity }} liters):</label>
-    <input type="number" step="0.01" min="0" max="{{ compartment.capacity }}" name="quantity" id="quantity"
-        value="{{ quantity|default:'' }}" required>
-    <br><br>
+    {# Render non-field errors #}
+    {% if form.non_field_errors %}
+        <div class="error">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <div>
+        {{ form.fuel_type.label_tag }}
+        {{ form.fuel_type }}
+        {% if form.fuel_type.errors %}
+            <div class="error">{{ form.fuel_type.errors }}</div>
+        {% endif %}
+    </div>
+
+    <div>
+        {{ form.quantity.label_tag }}
+        {{ form.quantity }}
+        <small>Max: {{ compartment.capacity }} liters</small>
+        {% if form.quantity.errors %}
+            <div class="error">{{ form.quantity.errors }}</div>
+        {% endif %}
+    </div>
 
     <button type="submit">Place Order</button>
 </form>

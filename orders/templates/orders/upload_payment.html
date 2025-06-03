@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h2>Upload Proof of Payment for Order #{{ order.id }}</h2>
+
+  <p>Status: {{ order.get_status_display }}</p>
+  <p>Order Date: {{ order.order_date }}</p>
+  <p>Payment Due By: {{ order.payment_due }}</p>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit" class="btn btn-primary">Upload Proof</button>
+  </form>
+
+  <a href="{% url 'orders:order_list' %}">Back to Orders</a>
+{% endblock %}

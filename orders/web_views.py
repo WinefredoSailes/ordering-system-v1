@@ -4,74 +4,123 @@ from .models import Order
 from tankers.models import Tanker, Compartment
 from django.db.models import Sum
 from django.contrib import messages
+from django import forms
+from django.utils import timezone
+from .forms import PaymentProofForm
 
+class OrderCreateForm(forms.Form):
+    fuel_type = forms.ChoiceField(choices=Order.FUEL_CHOICES)
+    quantity = forms.FloatField(min_value=0.01, label="Quantity (liters)")
+
+    def __init__(self, *args, **kwargs):
+        self.compartment = kwargs.pop('compartment', None)
+        super().__init__(*args, **kwargs)
+
+    def clean_quantity(self):
+        quantity = self.cleaned_data['quantity']
+        if self.compartment:
+            # Calculate available capacity
+            existing_quantity = Order.objects.filter(
+                compartment=self.compartment,
+                is_delivered=False
+            ).aggregate(total=Sum('quantity'))['total'] or 0
+            available_capacity = self.compartment.capacity - existing_quantity
+            if quantity > available_capacity:
+                raise forms.ValidationError(
+                    f"Quantity exceeds available capacity. Max available: {available_capacity} liters."
+                )
+        return quantity
 
 @login_required
 def create_order_view(request, tanker_id, compartment_id):
     tanker = get_object_or_404(Tanker, id=tanker_id)
     compartment = get_object_or_404(Compartment, id=compartment_id, tanker=tanker)
 
-    fuel_type = ''
-    quantity = ''
-
     if request.method == 'POST':
-        fuel_type = request.POST.get('fuel_type', '')
-        quantity = request.POST.get('quantity', '')
+        form = OrderCreateForm(request.POST, compartment=compartment)
+        if form.is_valid():
+            fuel_type = form.cleaned_data['fuel_type']
+            quantity = form.cleaned_data['quantity']
 
-        error = None  # local error flag for convenience
-
-        if not fuel_type or fuel_type not in dict(Order.FUEL_CHOICES):
-            error = "Please select a valid fuel type."
-            messages.error(request, error)
-
-        try:
-            quantity_float = float(quantity)
-            if quantity_float <= 0:
-                error = "Quantity must be positive."
-                messages.error(request, error)
-        except (TypeError, ValueError):
-            error = "Please enter a valid quantity."
-            messages.error(request, error)
-
-        if not error:
-            existing_quantity = Order.objects.filter(
-                compartment=compartment,
-                is_delivered=False
-            ).aggregate(total=Sum('quantity'))['total'] or 0
-
-            available_capacity = compartment.capacity - existing_quantity
-
-            if quantity_float > available_capacity:
-                error = f"Quantity exceeds available capacity. Max available: {available_capacity} liters."
-                messages.error(request, error)
-
-        if not error:
             Order.objects.create(
                 customer=request.user,
                 tanker=tanker,
                 compartment=compartment,
                 fuel_type=fuel_type,
-                quantity=quantity_float,
+                quantity=quantity,
                 is_delivered=False,
             )
 
-            if available_capacity - quantity_float <= 0:
+            existing_quantity = Order.objects.filter(
+                compartment=compartment,
+                is_delivered=False
+            ).aggregate(total=Sum('quantity'))['total'] or 0
+
+            if existing_quantity >= compartment.capacity:
                 compartment.is_full = True
                 compartment.save()
 
             messages.success(request, "Order placed successfully!")
             return redirect('orders:order_list')
+    else:
+        form = OrderCreateForm(compartment=compartment)
 
-    # Render form on GET or if errors exist (error messages show from messages framework)
     return render(request, 'orders/create_order.html', {
         'tanker': tanker,
         'compartment': compartment,
-        'fuel_choices': Order.FUEL_CHOICES,
-        'selected_fuel_type': fuel_type,
-        'quantity': quantity,
+        'form': form,
     })
+
 
 @login_required
 def order_list_view(request):
     orders = Order.objects.filter(customer=request.user).order_by('-order_date')
-    return render(request, 'orders/order_list.html', {'orders': orders})
+    context = {
+        'orders': orders,
+        'now': timezone.now(),
+    }
+    return render(request, 'orders/order_list.html', context)
+
+@login_required
+def upload_payment_proof_view(request, order_id):
+    order = get_object_or_404(Order, id=order_id, customer=request.user)
+
+    # Check if order is locked and within payment_due
+    if not order.locked or timezone.now() > order.payment_due:
+        messages.error(request, "Payment upload window has expired or order is not locked.")
+        return redirect('orders:order_list')  # Assuming your namespace is 'orders'
+
+    if order.status == 'paid':
+        messages.info(request, "Payment already confirmed for this order.")
+        return redirect('orders:order_list')
+
+    if request.method == 'POST':
+        form = PaymentProofForm(request.POST, request.FILES, instance=order)
+        if form.is_valid():
+            order = form.save(commit=False)
+            order.status = 'awaiting_verification'  # Update status on upload
+            order.locked = True  # Keep locked until admin verifies
+            order.save()
+            messages.success(request, "Proof of payment uploaded successfully. Awaiting verification.")
+            return redirect('orders:order_list')
+    else:
+        form = PaymentProofForm(instance=order)
+
+    return render(request, 'orders/upload_payment.html', {
+        'form': form,
+        'order': order,
+    })
+
+@login_required
+def verify_payment_view(request, order_id):
+    order = get_object_or_404(Order, id=order_id)
+
+    if request.method == 'POST':
+        # Example logic: mark payment as verified
+        order.status = 'paid'
+        order.locked = False
+        order.save()
+        messages.success(request, "Payment verified successfully.")
+        return redirect('orders:order_list')
+
+    return render(request, 'orders/verify_payment.html', {'order': order})

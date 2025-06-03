@@ -16,4 +16,10 @@ urlpatterns = [
      path('', web_views.order_list_view, name='order_list'),
     path('create/<int:tanker_id>/<int:compartment_id>/', web_views.create_order_view, name='create_order'),
 
+    #proof of payment upload
+    path('order/<int:order_id>/upload-payment/', web_views.upload_payment_proof_view, name='upload_payment_proof'),
+    
+    #verify proof of payment
+    path('order/<int:order_id>/verify/', web_views.verify_payment_view, name='verify_payment'),  # assuming verify_payment_view exists in web_views.py
+
 ]

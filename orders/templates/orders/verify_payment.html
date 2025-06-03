@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Payment{% endblock %}
+
+{% block content %}
+  <h1>Verify Payment for Order #{{ order.id }}</h1>
+  <p>Status: {{ order.status }}</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirm Payment</button>
+  </form>
+  <a href="{% url 'orders:order_list' %}">Back to Orders</a>
+{% endblock %}

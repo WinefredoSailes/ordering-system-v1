@@ -6,7 +6,8 @@
 <h1>Your Orders</h1>
 
 {% if orders %}
-<table style="width: 100%; border-collapse: collapse; background-color: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+<table
+  style="width: 100%; border-collapse: collapse; background-color: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
   <thead style="background-color: #2980b9; color: white;">
     <tr>
       <th style="padding: 12px;">Order #</th>
@@ -17,6 +18,7 @@
       <th style="padding: 12px;">Order Date</th>
       <th style="padding: 12px;">Delivery Date</th>
       <th style="padding: 12px;">Status</th>
+      <!-- <th style="padding: 12px;">Payment</th> -->
     </tr>
   </thead>
   <tbody>
@@ -30,18 +32,73 @@
       <td style="padding: 12px; text-align: center;">{{ order.order_date|date:"Y-m-d H:i" }}</td>
       <td style="padding: 12px; text-align: center;">
         {% if order.delivery_date %}
-          {{ order.delivery_date|date:"Y-m-d H:i" }}
+        {{ order.delivery_date|date:"Y-m-d H:i" }}
         {% else %}
-          <em>Not yet</em>
+        <em>Not yet</em>
         {% endif %}
       </td>
+
+      
       <td style="padding: 12px; text-align: center;">
-        {% if order.is_delivered %}
-          <span style="color: #27ae60; font-weight: bold;">Delivered</span>
+        {% if order.payment_proof %}
+        <div>
+          <a href="{{ order.payment_proof.url }}" target="_blank"
+            style="font-size: 0.9em; color: #2980b9; text-decoration: underline;">
+            Proof of Payment
+          </a>
+        </div>
+        {% endif %}
+
+        {% if order.payment_proof and order.status == 'awaiting_verification' %}
+        <div style="color: #f39c12; font-weight: bold; margin-top: 4px;">
+          Awaiting Verification
+        </div>
+        {% elif order.locked and order.payment_due and order.payment_due > now and order.status != 'paid' %}
+        <a href="{% url 'orders:upload_payment_proof' order.id %}"
+          style="background-color: #2980b9; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; display: inline-block; margin-top: 4px;">
+          Upload Payment
+        </a>
+        <br>
+        <small style="font-size: 0.85em; color: #555;">
+          Time left: <span class="countdown" data-due="{{ order.payment_due|date:'U' }}"></span>
+        </small>
+        {% elif order.status == 'paid' %}
+        <span style="color: #27ae60; font-weight: bold; margin-top: 4px; display: inline-block;">Paid</span>
         {% else %}
-          <span style="color: #c0392b; font-weight: bold;">Pending</span>
+        <em style="margin-top: 4px; display: inline-block;">N/A</em>
         {% endif %}
       </td>
+
+
+
+      <script>
+        function updateCountdown() {
+          document.querySelectorAll('.countdown').forEach(function (elem) {
+            const dueTime = parseInt(elem.getAttribute('data-due')) * 1000; // convert to ms
+            const now = Date.now();
+            const diff = dueTime - now;
+
+            if (diff <= 0) {
+              elem.textContent = "Time's up";
+            } else {
+              const hours = Math.floor(diff / (1000 * 60 * 60));
+              const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+              const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+              elem.textContent = `${hours}h ${minutes}m ${seconds}s`;
+            }
+          });
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+      </script>
+
+
+
+
+
+
+
     </tr>
     {% endfor %}
   </tbody>

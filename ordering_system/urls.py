@@ -3,6 +3,8 @@ from django.urls import path, include
 from django.contrib.auth import views as auth_views
 from accounts.views import LogoutGetAllowedView
 from accounts import web_views
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -20,3 +22,6 @@ urlpatterns = [
     path('dashboard/customer/orders/', include(('orders.urls', 'orders'), namespace='orders')),
     path('api/', include('ordering_system.api_urls')),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
