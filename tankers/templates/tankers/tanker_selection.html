@@ -10,7 +10,7 @@
 
     <div class="tanker-list">
         {% for tanker in tankers %}
-        <a href="{% url 'tankers:tanker_compartment_view' tanker_id=tanker.id %}" class="tanker">
+        <a href="{% url 'tankers:tanker_compartment_view' tanker_id=tanker.id %}" class="tanker-card">
             {{ tanker.name }}
         </a>
 

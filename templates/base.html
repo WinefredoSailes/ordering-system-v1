@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>{% block title %}Ordering System{% endblock %}</title>
@@ -83,8 +84,71 @@
             background-color: #fff3cd;
             color: #856404;
         }
+
+        .tanker-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .tanker-card {
+            background-color: white;
+            border: 2px solid #2980b9;
+            border-radius: 8px;
+            padding: 16px 24px;
+            text-align: center;
+            font-weight: bold;
+            color: #2980b9;
+            text-decoration: none;
+            transition: background-color 0.3s, color 0.3s, transform 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            min-width: 150px;
+        }
+
+        .tanker-card:hover {
+            background-color: #2980b9;
+            color: white;
+            transform: scale(1.02);
+        }
+
+        .compartment-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .compartment-card {
+            background-color: white;
+            border: 2px solid #27ae60;
+            border-radius: 8px;
+            padding: 16px 24px;
+            min-width: 180px;
+            text-align: center;
+            font-weight: bold;
+            color: #27ae60;
+            text-decoration: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s, color 0.3s, transform 0.2s;
+        }
+
+        .compartment-card:hover {
+            background-color: #27ae60;
+            color: white;
+            transform: scale(1.03);
+        }
+
+        .compartment-card.full {
+            background-color: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
     </style>
 </head>
+
 <body>
 
     <nav>
@@ -100,16 +164,16 @@
                 <button type="submit">Logout</button>
             </form>
         </div>
-        
+
     </nav>
-        <a href="javascript:history.back()" class="back-btn">Go Back</a>
+    <a href="javascript:history.back()" class="back-btn">Go Back</a>
 
     {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-                <li class="{{ message.tags }}">{{ message }}</li>
-            {% endfor %}
-        </ul>
+    <ul class="messages">
+        {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
     {% endif %}
 
     {% block content %}
@@ -117,4 +181,5 @@
     {% endblock %}
 
 </body>
+
 </html>

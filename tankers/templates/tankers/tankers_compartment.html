@@ -10,7 +10,7 @@
     <div class="compartment-list">
         {% for compartment in compartments %}
         <a href="{% url 'orders:create_order' tanker_id=tanker.id compartment_id=compartment.id %}"
-            class="compartment {% if compartment.is_full %}full{% endif %}">
+            class="compartment-card {% if compartment.is_full %}full{% endif %}">
             Compartment {{ compartment.compartment_number }}<br>
             Capacity: {{ compartment.capacity }} L
         </a>
