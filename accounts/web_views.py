@@ -22,13 +22,11 @@ def role_redirect_view(request):
 # === CUSTOMER VIEWS ===
 @role_required('customer')
 def customer_dashboard(request):
-    current_order = (
-        Order.objects.filter(customer=request.user, is_delivered=False)
-        .order_by('-order_date')
-        .first()
-    )
+    active_order = Order.objects.filter(customer=request.user, is_delivered=False).order_by('-order_date').first()
+    recent_order = Order.objects.filter(customer=request.user).order_by('-order_date').first()
+    
     return render(request, 'customer/customer_dashboard.html', {
-        'current_order': current_order
+        'current_order': active_order or recent_order  # fallback to most recent if no active order
     })
 
 @role_required('customer')

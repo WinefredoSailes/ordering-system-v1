@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}Your Orders{% endblock %}
+{% block title %}My Orders{% endblock %}
 
 {% block content %}
-<h1>Your Orders</h1>
+<h1>My Orders</h1>
 
 {% if orders %}
 <table
@@ -16,8 +16,9 @@
       <th style="padding: 12px;">Tanker</th>
       <th style="padding: 12px;">Compartment</th>
       <th style="padding: 12px;">Order Date</th>
+      <th style="padding: 12px;">Order Status</th>
       <th style="padding: 12px;">Delivery Date</th>
-      <th style="padding: 12px;">Status</th>
+      <th style="padding: 12px;">Delivery Status</th>
       <!-- <th style="padding: 12px;">Payment</th> -->
     </tr>
   </thead>
@@ -30,15 +31,8 @@
       <td style="padding: 12px; text-align: center;">{{ order.tanker.name }}</td>
       <td style="padding: 12px; text-align: center;">{{ order.compartment.compartment_number }}</td>
       <td style="padding: 12px; text-align: center;">{{ order.order_date|date:"Y-m-d H:i" }}</td>
-      <td style="padding: 12px; text-align: center;">
-        {% if order.delivery_date %}
-        {{ order.delivery_date|date:"Y-m-d H:i" }}
-        {% else %}
-        <em>Not yet</em>
-        {% endif %}
-      </td>
 
-      
+
       <td style="padding: 12px; text-align: center;">
         {% if order.payment_proof %}
         <div>
@@ -69,6 +63,13 @@
         {% endif %}
       </td>
 
+      <td style="padding: 12px; text-align: center;">
+        {% if order.delivery_date %}
+        {{ order.delivery_date|date:"Y-m-d H:i" }}
+        {% else %}
+        <em>Not yet</em>
+        {% endif %}
+      </td>
 
 
       <script>
