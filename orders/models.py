@@ -19,6 +19,11 @@ class Order(models.Model):
         ('expired', 'Payment Expired'),
     ]
 
+    DELIVERY_STATUS_CHOICES = [
+        ('undelivered', 'Undelivered'),
+        ('delivered', 'Delivered'),
+    ]
+
     customer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders')
     tanker = models.ForeignKey(Tanker, on_delete=models.PROTECT)
     compartment = models.ForeignKey(Compartment, on_delete=models.PROTECT, default=1)
@@ -34,6 +39,18 @@ class Order(models.Model):
     status = models.CharField(max_length=30, choices=STATUS_CHOICES, default='pending')
     locked = models.BooleanField(default=True)
     remarks = models.TextField(blank=True, null=True)
+
+    # Delivery-related fields
+    delivery_status = models.CharField(
+        max_length=20,
+        choices=DELIVERY_STATUS_CHOICES,
+        default='undelivered'
+    )
+    delivery_proof = models.FileField(
+        upload_to='delivery_proofs/',
+        blank=True,
+        null=True
+    )
 
     def __str__(self):
         return f"Order #{self.id} - {self.fuel_type} by {self.customer.username}"
