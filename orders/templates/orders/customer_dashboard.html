@@ -3,20 +3,35 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
-<h1>Customer Dashboard</h1>
-<p>Current Time: {{ now|date:"Y-m-d H:i" }}</p>
+
 
 <!-- Profile Card -->
-<div
-    style="background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px;">
+<div style="
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        margin: 10px auto 20px;
+        max-width: 450px;  /* or width: 600px */
+    ">
+    <h1>Customer Dashboard</h1>
+    <p>Current Time: {{ now|date:"Y-m-d H:i" }}</p>
     <h2>Welcome, {{ user.get_full_name|default:user.username }}</h2>
     <p>Email: {{ user.email }}</p>
 </div>
 
 <!-- Current Order Section -->
 {% if current_order %}
-<div
-    style="background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px;">
+<div style="
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+        margin-left: auto;
+        margin-right: auto;
+        max-width: 450px;  /* or width: 600px */
+    ">
     <h2>Recent Order</h2>
     <p><strong>Order #:</strong> {{ current_order.id }}</p>
     <p><strong>Fuel Type:</strong> {{ current_order.fuel_type|title }}</p>
@@ -57,6 +72,13 @@
         <span style="color: black;">No Data</span>
         {% endif %}
     </p>
+
+    <a href="{% url 'tankers:tanker_selection' %}"
+        style="display: inline-block; background-color: #2980b9; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: bold;">Place
+        New Order</a>
+    <a href="{% url 'orders:order_list' %}"
+        style="display: inline-block; background-color: #7f8c8d; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: bold; margin-left: 10px;">View
+        Order History</a>
 </div>
 {% else %}
 <p style="margin-bottom: 20px;">You have no active orders.</p>
@@ -64,12 +86,8 @@
 
 
 <!-- Action Buttons -->
-<a href="{% url 'tankers:tanker_selection' %}"
-    style="display: inline-block; background-color: #2980b9; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: bold;">Place
-    New Order</a>
-<a href="{% url 'orders:order_list' %}"
-    style="display: inline-block; background-color: #7f8c8d; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: bold; margin-left: 10px;">View
-    Order History</a>
+
+
 
 
 {% endblock %}

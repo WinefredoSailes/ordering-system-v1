@@ -6,7 +6,7 @@ from django.db.models import Sum
 from django.contrib import messages
 from django import forms
 from django.utils import timezone
-from .forms import PaymentProofForm
+from .forms import PaymentProofForm, OrderCreateForm
 
 class OrderCreateForm(forms.Form):
     fuel_type = forms.ChoiceField(choices=Order.FUEL_CHOICES)
@@ -31,10 +31,14 @@ class OrderCreateForm(forms.Form):
                 )
         return quantity
 
-@login_required
 def create_order_view(request, tanker_id, compartment_id):
     tanker = get_object_or_404(Tanker, id=tanker_id)
     compartment = get_object_or_404(Compartment, id=compartment_id, tanker=tanker)
+
+    # Get active/undelivered orders for this compartment
+    active_orders = compartment.orders.filter(is_delivered=False)
+    total_ordered = active_orders.aggregate(Sum('quantity'))['quantity__sum'] or 0
+    first_order = active_orders.first()
 
     if request.method == 'POST':
         form = OrderCreateForm(request.POST, compartment=compartment)
@@ -56,12 +60,13 @@ def create_order_view(request, tanker_id, compartment_id):
                 is_delivered=False
             ).aggregate(total=Sum('quantity'))['total'] or 0
 
-            if existing_quantity >= compartment.capacity:
-                compartment.is_full = True
-                compartment.save()
+            compartment.is_full = existing_quantity >= compartment.capacity
+            compartment.save()
 
             messages.success(request, "Order placed successfully!")
             return redirect('orders:order_list')
+        else:
+            messages.error(request, "Please correct the errors below.")
     else:
         form = OrderCreateForm(compartment=compartment)
 
@@ -69,8 +74,9 @@ def create_order_view(request, tanker_id, compartment_id):
         'tanker': tanker,
         'compartment': compartment,
         'form': form,
+        'total_ordered': total_ordered,
+        'first_order': first_order,
     })
-
 
 @login_required
 def order_list_view(request):

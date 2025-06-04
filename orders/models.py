@@ -26,7 +26,7 @@ class Order(models.Model):
 
     customer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders')
     tanker = models.ForeignKey(Tanker, on_delete=models.PROTECT)
-    compartment = models.ForeignKey(Compartment, on_delete=models.PROTECT, default=1)
+    compartment = models.ForeignKey(Compartment, on_delete=models.PROTECT, related_name='orders')
     fuel_type = models.CharField(max_length=10, choices=FUEL_CHOICES, default='premium')
     quantity = models.FloatField(default=0)
     order_date = models.DateTimeField(auto_now_add=True)
