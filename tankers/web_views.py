@@ -9,7 +9,7 @@ def tanker_selection_view(request):
 
 def tanker_compartment_view(request, tanker_id):
     tanker = get_object_or_404(Tanker, id=tanker_id)
-    compartments = tanker.compartments.all()  # using related_name
+    compartments = tanker.compartments.all().order_by('compartment_number')  # Sorted ascending
     return render(request, 'tankers/tankers_compartment.html', {
         'tanker': tanker,
         'compartments': compartments,
