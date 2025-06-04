@@ -4,6 +4,7 @@
 
 {% block content %}
 <h1>Customer Dashboard</h1>
+<p>Current Time: {{ now|date:"Y-m-d H:i" }}</p>
 
 <!-- Profile Card -->
 <div
@@ -30,6 +31,7 @@
         <em>Not yet</em>
         {% endif %}
     </p>
+
     <p><strong>Payment Status:</strong>
         {% if current_order.status == 'pending' %}
         <span style="color: orange; font-weight: bold;">Pending Payment</span>
@@ -55,11 +57,11 @@
         <span style="color: black;">No Data</span>
         {% endif %}
     </p>
-
 </div>
 {% else %}
 <p style="margin-bottom: 20px;">You have no active orders.</p>
 {% endif %}
+
 
 <!-- Action Buttons -->
 <a href="{% url 'tankers:tanker_selection' %}"

@@ -124,3 +124,12 @@ def verify_payment_view(request, order_id):
         return redirect('orders:order_list')
 
     return render(request, 'orders/verify_payment.html', {'order': order})
+
+@login_required
+def customer_dashboard_view(request):
+    latest_order = Order.objects.filter(customer=request.user).order_by('-order_date').first()
+    context = {
+        'current_order': latest_order,
+        'now': timezone.now(),
+    }
+    return render(request, 'orders/customer_dashboard.html', context)

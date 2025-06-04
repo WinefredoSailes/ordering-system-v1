@@ -3,6 +3,10 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+
     <title>{% block title %}Ordering System{% endblock %}</title>
     <style>
         body {
@@ -156,7 +160,7 @@
             <a href="{% url 'accounts:customer_dashboard' %}">Dashboard</a>
             <!-- <a href="{% url 'tankers:tanker_selection' %}">Make an Order</a>
             <a href="{% url 'orders:order_list' %}">My Orders</a> -->
-            
+
         </div>
 
         <div class="logout-btn">

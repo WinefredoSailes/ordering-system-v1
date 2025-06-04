@@ -71,6 +71,17 @@
         {% endif %}
       </td>
 
+      <td style="padding: 12px; text-align: center;">
+        {% if order.delivery_status == 'delivered' %}
+        <span style="color: #27ae60; font-weight: bold;">Delivered</span>
+        {% elif order.delivery_status == 'undelivered' %}
+        <span style="color: #c0392b; font-weight: bold;">Undelivered</span>
+        {% else %}
+        <span style="color: #7f8c8d;">No Data</span>
+        {% endif %}
+      </td>
+
+
 
       <script>
         function updateCountdown() {
