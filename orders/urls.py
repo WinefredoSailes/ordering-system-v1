@@ -22,4 +22,5 @@ urlpatterns = [
     #verify proof of payment
     path('order/<int:order_id>/verify/', web_views.verify_payment_view, name='verify_payment'),  # assuming verify_payment_view exists in web_views.py
 
+    path('reject/<int:order_id>/', web_views.reject_payment, name='reject_payment'),
 ]

@@ -42,24 +42,41 @@ def tanker_compartment_view(request, tanker_id):
         'tanker': tanker,
         'compartments': compartments,
     })
-@role_required('customer')
-def customer_orders(request):
-    return render(request, 'customer/orders.html')
 
-@role_required('customer')
-def customer_payments(request):
-    return render(request, 'customer/payments.html')
+# @role_required('customer')
+# def customer_orders(request):
+#     return render(request, 'customer/orders.html')
 
-
-# === DRIVER VIEW ===
-@role_required('driver')
-def driver_dashboard(request):
-    return render(request, 'driver/driver.html')
+# @role_required('customer')
+# def customer_payments(request):
+#     return render(request, 'customer/payments.html')
 
 
-# === MAINTENANCE VIEW ===
-@role_required('maintenance')
-def maintenance_dashboard(request):
-    return render(request, 'dashboard/maintenance.html')
+# # === DRIVER VIEW ===
+# @role_required('driver')
+# def driver_dashboard(request):
+#     return render(request, 'driver/driver.html')
 
 
+# # === MAINTENANCE VIEW ===
+# @role_required('maintenance')
+# def maintenance_dashboard(request):
+#     return render(request, 'dashboard/maintenance.html')
+
+
+@role_required('cashier')
+def cashier_dashboard(request):
+    status_filter = request.GET.get('status')
+
+    if status_filter == 'delivered':
+        orders = Order.objects.filter(is_delivered=True)
+    elif status_filter == 'undelivered':
+        orders = Order.objects.filter(is_delivered=False)
+    else:
+        orders = Order.objects.all()
+
+    context = {
+        'orders': orders.order_by('-order_date'),
+        'status_filter': status_filter,
+    }
+    return render(request, 'orders/cashier/cashier_dashboard.html', context)

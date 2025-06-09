@@ -22,6 +22,7 @@ class Order(models.Model):
     DELIVERY_STATUS_CHOICES = [
         ('undelivered', 'Undelivered'),
         ('delivered', 'Delivered'),
+        ('cancelled', 'Cancelled'),
     ]
 
     customer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders')
@@ -39,6 +40,7 @@ class Order(models.Model):
     status = models.CharField(max_length=30, choices=STATUS_CHOICES, default='pending')
     locked = models.BooleanField(default=True)
     remarks = models.TextField(blank=True, null=True)
+    is_paid = models.BooleanField(default=False)
 
     # Delivery-related fields
     delivery_status = models.CharField(

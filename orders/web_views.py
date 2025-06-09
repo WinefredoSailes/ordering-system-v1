@@ -7,6 +7,8 @@ from django.contrib import messages
 from django import forms
 from django.utils import timezone
 from .forms import PaymentProofForm, OrderCreateForm
+from accounts.utils import role_required
+
 
 class OrderCreateForm(forms.Form):
     fuel_type = forms.ChoiceField(choices=Order.FUEL_CHOICES)
@@ -70,7 +72,7 @@ def create_order_view(request, tanker_id, compartment_id):
     else:
         form = OrderCreateForm(compartment=compartment)
 
-    return render(request, 'orders/create_order.html', {
+    return render(request, 'orders/customer/create_order.html', {
         'tanker': tanker,
         'compartment': compartment,
         'form': form,
@@ -85,7 +87,7 @@ def order_list_view(request):
         'orders': orders,
         'now': timezone.now(),
     }
-    return render(request, 'orders/order_list.html', context)
+    return render(request, 'orders/customer/order_list.html', context)
 
 @login_required
 def upload_payment_proof_view(request, order_id):
@@ -112,7 +114,7 @@ def upload_payment_proof_view(request, order_id):
     else:
         form = PaymentProofForm(instance=order)
 
-    return render(request, 'orders/upload_payment.html', {
+    return render(request, 'orders/customer/upload_payment.html', {
         'form': form,
         'order': order,
     })
@@ -129,7 +131,7 @@ def verify_payment_view(request, order_id):
         messages.success(request, "Payment verified successfully.")
         return redirect('orders:order_list')
 
-    return render(request, 'orders/verify_payment.html', {'order': order})
+    return render(request, 'orders/cashier/verify_payment.html', {'order': order})
 
 @login_required
 def customer_dashboard_view(request):
@@ -137,5 +139,42 @@ def customer_dashboard_view(request):
     context = {
         'current_order': latest_order,
         'now': timezone.now(),
+        
     }
-    return render(request, 'orders/customer_dashboard.html', context)
+    return render(request, 'orders/customer/customer_dashboard.html', context)
+
+
+# # @role_required('cashier')
+# def cashier_dashboard_view(request):
+#     status_filter = request.GET.get('status', '')
+#     orders = Order.objects.all().order_by('-order_date')
+
+#     if status_filter == 'delivered':
+#         orders = orders.filter(is_delivered=True)
+#     elif status_filter == 'undelivered':
+#         orders = orders.filter(is_delivered=False)
+#     elif status_filter == 'cancelled':
+#         orders = orders.filter(status__in=['rejected', 'expired'])
+
+#     return render(request, 'orders/cashier/cashier_dashboard.html', {
+#         'orders': orders,
+#         'status_filter': status_filter,
+#     })
+
+@role_required('cashier')
+def verify_payment(request, order_id):
+    order = get_object_or_404(Order, id=order_id)
+    order.status = 'paid'
+    order.is_paid = True
+    order.save()
+    messages.success(request, f"Payment for Order #{order.id} approved.")
+    return redirect('accounts:cashier_dashboard')  # or wherever your dashboard is named
+
+@role_required('cashier')
+def reject_payment(request, order_id):
+    order = get_object_or_404(Order, id=order_id)
+    order.status = 'rejected'
+    order.is_paid = False
+    order.save()
+    messages.warning(request, f"Payment for Order #{order.id} rejected.")
+    return redirect('accounts:cashier_dashboard')
