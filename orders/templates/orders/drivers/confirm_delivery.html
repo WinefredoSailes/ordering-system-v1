@@ -1,0 +1,33 @@
+
+<div class="logout-btn">
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+</div>
+
+
+<a href="javascript:history.back()" class="back-btn">Go Back</a>
+
+<h2>Confirm Delivery for Order #{{ order.id }}</h2>
+
+<p>Fuel Type: {{ order.fuel_type }}</p>
+<p>Quantity: {{ order.quantity }}</p>
+<p>Delivery Status: {{ order.delivery_status }}</p>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">Confirm Delivery</button>
+</form>
+
+<p><a href="{% url 'accounts:driver_dashboard' %}">Back to Dashboard</a></p>
+
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li>{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}

@@ -1,5 +1,11 @@
 from django.contrib import admin
-from .models import Order
+from .models import Order, Trip
+
+@admin.register(Trip)
+class TripAdmin(admin.ModelAdmin):
+    list_display = ['id', 'driver', 'tanker', 'status', 'is_completed']
+    filter_horizontal = ['orders']  # ✅ This enables selecting multiple orders easily
+    list_filter = ['tanker']  # ✅ This adds a filter sidebar for tanker
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
@@ -22,7 +28,7 @@ class OrderAdmin(admin.ModelAdmin):
 
     search_fields = [
         'customer__username',
-        'tanker__name',       # Adjust if you have a name field on Tanker
-        'compartment__name',  # Adjust if you have a name field on Compartment
+        'tanker__name',       # Adjust if your Tanker model has a name field
+        'compartment__name',  # Adjust if your Compartment model has a name field
         'fuel_type',
     ]

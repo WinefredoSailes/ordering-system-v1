@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .utils import role_required
 from tankers.models import Tanker
-from orders.models import Order
+from orders.models import Order, Trip
 
 # === ROLE REDIRECT ===
 @login_required
@@ -52,10 +52,16 @@ def tanker_compartment_view(request, tanker_id):
 #     return render(request, 'customer/payments.html')
 
 
-# # === DRIVER VIEW ===
-# @role_required('driver')
-# def driver_dashboard(request):
-#     return render(request, 'driver/driver.html')
+# === DRIVER VIEW ===
+@role_required('driver')
+def driver_dashboard(request):
+    trips = Trip.objects.filter(driver=request.user).prefetch_related('orders')
+    return render(request, 'orders/drivers/driver_dashboard.html', {
+        'trips': trips,
+        'user_id': request.user.id,
+        'username': request.user.username,
+    })
+
 
 
 # # === MAINTENANCE VIEW ===

@@ -1,12 +1,13 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Order
+from .models import Order, Trip
 from tankers.models import Tanker, Compartment
 from django.db.models import Sum
 from django.contrib import messages
 from django import forms
 from django.utils import timezone
-from .forms import PaymentProofForm, OrderCreateForm
+from .forms import PaymentProofForm, OrderCreateForm, DeliveryProofForm
+from django.views.decorators.http import require_POST
 from accounts.utils import role_required
 
 
@@ -178,3 +179,57 @@ def reject_payment(request, order_id):
     order.save()
     messages.warning(request, f"Payment for Order #{order.id} rejected.")
     return redirect('accounts:cashier_dashboard')
+
+
+@role_required('driver')
+def driver_dashboard_view(request):
+    trips = Trip.objects.filter(driver=request.user).order_by('-assigned_at')
+    return render(request, 'orders/drivers/driver_dashboard.html', {
+        'trips': trips,
+    })
+
+@role_required('driver')
+def confirm_delivery_view(request, trip_id):
+    trip = get_object_or_404(Trip, id=trip_id, driver=request.user)
+
+    order_id = request.GET.get('order_id')
+    if not order_id:
+        messages.error(request, "Order ID is missing.")
+        return redirect('accounts:driver_dashboard')
+
+    try:
+        order = trip.orders.get(id=order_id)
+    except Order.DoesNotExist:
+        messages.error(request, "Order not found in this trip.")
+        return redirect('accounts:driver_dashboard')
+
+    if order.delivery_status == 'delivered':
+        messages.info(request, "This order has already been marked as delivered.")
+        return redirect('accounts:driver_dashboard')
+
+    if request.method == 'POST':
+        form = DeliveryProofForm(request.POST, request.FILES, instance=order)
+        if form.is_valid():
+            order = form.save(commit=False)
+            order.delivery_status = 'delivered'
+            order.delivery_date = timezone.now()
+            order.is_delivered = True
+            order.save()
+
+            # Optional: auto-complete trip if all orders delivered
+            if trip.all_deliveries_completed():
+                trip.status = 'completed'
+                trip.end_time = timezone.now()
+                trip.is_completed = True
+                trip.save()
+
+            messages.success(request, "Delivery confirmed and proof uploaded.")
+            return redirect('accounts:driver_dashboard')
+    else:
+        form = DeliveryProofForm(instance=order)
+
+    return render(request, 'orders/drivers/confirm_delivery.html', {
+        'form': form,
+        'trip': trip,
+        'order': order,
+    })

@@ -94,3 +94,8 @@ class OrderCreateForm(forms.Form):
                 )
 
         return cleaned_data
+
+class DeliveryProofForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = ['delivery_proof']

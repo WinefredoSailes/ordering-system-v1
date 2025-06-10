@@ -11,7 +11,7 @@ urlpatterns = [
 
     path('redirect/', web_views.role_redirect_view, name='role_redirect'),
     path('dashboard/customer/', customer_dashboard_view, name='customer_dashboard'),
-    # path('dashboard/driver/', web_views.driver_dashboard, name='driver_dashboard'),
+    path('dashboard/driver/', web_views.driver_dashboard, name='driver_dashboard'),
     path('dashboard/cashier/', web_views.cashier_dashboard, name='cashier_dashboard'),
     # path('dashboard/maintenance/', web_views.maintenance_dashboard, name='maintenance_dashboard'),
     path('dashboard/customer/tankers/', web_views.tanker_selection_view, name='tanker_selection'),

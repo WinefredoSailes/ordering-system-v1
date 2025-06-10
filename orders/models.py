@@ -67,3 +67,42 @@ class Order(models.Model):
 
     def is_payment_overdue(self):
         return timezone.now() > self.payment_due if self.payment_due else False
+
+
+class Trip(models.Model):
+    TRIP_STATUS_CHOICES = [
+        ('scheduled', 'Scheduled'),
+        ('in_progress', 'In Progress'),
+        ('completed', 'Completed'),
+        ('cancelled', 'Cancelled'),
+    ]
+
+    driver = models.ForeignKey(User, on_delete=models.PROTECT, limit_choices_to={'role': 'driver'})
+    tanker = models.ForeignKey(Tanker, on_delete=models.PROTECT)
+    orders = models.ManyToManyField(Order, related_name='trips')  # delivery batch
+    start_time = models.DateTimeField(null=True, blank=True)
+    end_time = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=TRIP_STATUS_CHOICES, default='scheduled')
+    remarks = models.TextField(blank=True, null=True)
+    is_completed = models.BooleanField(default=False)  # ✅ Add this
+    
+    def __str__(self):
+        return f"Trip #{self.id} - {self.tanker.name} by {self.driver.username}"
+
+    def is_ready_to_start(self):
+        return self.orders.filter(status='paid', delivery_status='undelivered').exists()
+
+    def all_deliveries_completed(self):
+        return not self.orders.filter(delivery_status='undelivered').exists()
+
+    def complete_trip(self):
+        if self.all_deliveries_completed():
+            self.status = 'completed'
+            self.end_time = timezone.now()
+            self.save()
+            # clear compartments
+            for order in self.orders.all():
+                compartment = order.compartment
+                compartment.current_filled = 0
+                compartment.is_full = False
+                compartment.save()
