@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 from decouple import config
-
+import os
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -26,8 +26,11 @@ SECRET_KEY = 'django-insecure-s&i62sup5xn&+-77otj-_214bc^$0_=+n3#w)gmr9*1$0sld0l
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost',
+    '192.168.1.8',  # Replace with your actual IP if it's different
+]
 
 # Application definition
 
@@ -39,15 +42,25 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'orders',  
-    'payments',  
+    # 'payments',  
     'tankers',   
-    'disruptions',  
+    # 'disruptions',  
     'accounts',
-    'deliveries',
+    # 'deliveries',
     'rest_framework',
+    'rest_framework.authtoken',
+
     'corsheaders',
 
 ]
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ],
+}
+
+
 
 AUTH_USER_MODEL = 'accounts.User'
 
@@ -70,6 +83,7 @@ TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [BASE_DIR / 'templates'], 
+        
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -143,3 +157,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/'
+MEDIA_URL = '/media/'  # or '/media/' (choose one, just be consistent)
+MEDIA_ROOT = BASE_DIR / 'media'  # folder where your uploaded files will be stored

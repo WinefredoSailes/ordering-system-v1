@@ -1,0 +1,33 @@
+{% extends 'customer_base.html' %}
+
+{% block title %}Choose Compartment{% endblock %}
+
+{% block content %}
+
+<h2>{{ tanker.name }} - Compartments</h2>
+
+
+<div class="compartment-list">
+    {% for compartment in compartments %}
+    <a href="{% url 'orders:create_order' tanker_id=tanker.id compartment_id=compartment.id %}"
+       class="compartment-card {% if compartment.is_full %}full{% endif %}"
+       {% if compartment.is_full %} title="This compartment is full and cannot be used." {% endif %}>
+        Compartment {{ compartment.compartment_number }}<br>
+        Capacity: {{ compartment.capacity }} L<br>
+        Remaining: {{ compartment.capacity|floatformat:0|add:"-0" |floatformat:0 }} - {{ compartment.current_filled|default:0|floatformat:0 }} L<br>
+        {% if compartment.fuel_type %}
+        Fuel Type: {{ compartment.fuel_type }}
+        {% else %}
+        Fuel Type: Not set
+        {% endif %}
+        {% if compartment.is_full %}
+        <br><small><em>Full</em></small>
+        {% endif %}
+    </a>
+    {% empty %}
+    <p>No compartments available.</p>
+    {% endfor %}
+</div>
+
+
+{% endblock %}

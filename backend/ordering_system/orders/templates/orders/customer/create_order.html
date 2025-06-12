@@ -1,0 +1,77 @@
+{% extends 'customer_base.html' %}
+
+{% block title %}Create Order{% endblock %}
+
+{% block content %}
+<div class="order-container">
+    <form method="post" novalidate class="order-form">
+
+        <h1>Create Order for {{ tanker.name }} - Compartment {{ compartment.compartment_number }}</h1>
+        <p>
+            Capacity: {{ compartment.capacity }} liters<br>
+            {% if total_ordered %}
+            Currently ordered: {{ total_ordered }} liters<br>
+            Remaining: {{ compartment.capacity|floatformat:0|add:"-total_ordered"|floatformat:0 }} liters<br>
+            {% else %}
+            Remaining: {{ compartment.capacity }} liters<br>
+            {% endif %}
+
+            {% if first_order %}
+            Fuel type locked in: <strong>{{ first_order.fuel_type|title }}</strong><br>
+            {% else %}
+            Fuel type: <em>Not yet locked</em><br>
+            {% endif %}
+        </p>
+
+
+
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="form-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-group">
+            {{ form.fuel_type.label_tag }}
+            {{ form.fuel_type }}
+            {% if form.fuel_type.errors %}
+            <div class="form-error">{{ form.fuel_type.errors }}</div>
+            {% endif %}
+        </div>
+
+
+
+        <div class="form-group">
+            {{ form.quantity.label_tag }}
+            {{ form.quantity }} {# Hidden input #}
+            <div class="button-group">
+                <button type="button" class="quantity-btn" data-value="500">500 liters</button>
+                <button type="button" class="quantity-btn" data-value="1000">1000 liters</button>
+            </div>
+            {% if form.quantity.errors %}
+            <div class="form-error">{{ form.quantity.errors }}</div>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="submit-btn">Place Order</button>
+    </form>
+
+
+</div>
+<!-- To enable click works -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.quantity-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                const hiddenInput = document.querySelector('input[name="{{ form.quantity.name }}"]');
+                hiddenInput.value = this.dataset.value;
+
+                // Optional: highlight selected
+                document.querySelectorAll('.quantity-btn').forEach(btn => btn.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+    });
+</script>
+
+{% endblock %}

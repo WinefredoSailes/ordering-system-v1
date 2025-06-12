@@ -11,11 +11,11 @@ class User(AbstractUser):
 
     ROLE_CHOICES = [
         (ROLE_CUSTOMER, 'Customer'),
-        (ROLE_HAULING, 'Hauling Department'),
+        (ROLE_HAULING, 'Hauling'),
         (ROLE_CASHIER, 'Cashier'),
         (ROLE_DRIVER, 'Driver'),
         (ROLE_ADMIN, 'Admin'),
-        (ROLE_MAINTENANCE, 'Maintenance Head'),
+        (ROLE_MAINTENANCE, 'Maintenance'),
     ]
 
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default=ROLE_CUSTOMER)

@@ -1,0 +1,65 @@
+<div class="logout-btn">
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+</div>
+
+<h2>Create Trip</h2>
+<form method="post">
+    {% csrf_token %}
+    <p>{{ form.tanker.label_tag }} {{ form.tanker }}</p>
+    <p>{{ form.driver.label_tag }} {{ form.driver }}</p>
+
+    <p id="orders-wrapper">
+        {{ form.orders.label_tag }}
+        <div id="order-checkboxes">
+            {% for checkbox in form.orders %}
+                <div>{{ checkbox }}</div>
+            {% endfor %}
+        </div>
+    </p>
+
+    <button type="submit">Create Trip</button>
+</form>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tankerSelect = document.getElementById('id_tanker');
+        const orderContainer = document.getElementById('order-checkboxes');
+
+        tankerSelect.addEventListener('change', function () {
+            const tankerId = this.value;
+
+            fetch("{% url 'orders:get_orders_by_tanker' %}?tanker_id=" + tankerId)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        orderContainer.innerHTML = "<p>No orders found.</p>";
+                    } else {
+                        orderContainer.innerHTML = "";
+                        data.orders.forEach(order => {
+                            const checkbox = document.createElement("input");
+                            checkbox.type = "checkbox";
+                            checkbox.name = "orders";
+                            checkbox.value = order.id;
+                            checkbox.id = `order_${order.id}`;
+
+                            const label = document.createElement("label");
+                            label.htmlFor = checkbox.id;
+                            label.textContent = order.label;
+
+                            const wrapper = document.createElement("div");
+                            wrapper.appendChild(checkbox);
+                            wrapper.appendChild(label);
+                            orderContainer.appendChild(wrapper);
+                        });
+                    }
+                })
+                .catch(error => {
+                    orderContainer.innerHTML = "<p>Error loading orders.</p>";
+                    console.error(error);
+                });
+        });
+    });
+</script>
