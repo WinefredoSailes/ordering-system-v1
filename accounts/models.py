@@ -11,11 +11,11 @@ class User(AbstractUser):
 
     ROLE_CHOICES = [
         (ROLE_CUSTOMER, 'Customer'),
-        (ROLE_HAULING, 'Hauling Department'),
+        (ROLE_HAULING, 'Hauling'),
         (ROLE_CASHIER, 'Cashier'),
         (ROLE_DRIVER, 'Driver'),
         (ROLE_ADMIN, 'Admin'),
-        (ROLE_MAINTENANCE, 'Maintenance Head'),
+        (ROLE_MAINTENANCE, 'Maintenance'),
     ]
 
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default=ROLE_CUSTOMER)
@@ -24,3 +24,7 @@ class User(AbstractUser):
     def __str__(self):
         return f"{self.username} ({self.role})"
 
+# http://localhost:8000/api/users/
+# http://localhost:8000/api/orders/
+# http://localhost:8000/api/trips/
+# http://localhost:8000/api/tankers/

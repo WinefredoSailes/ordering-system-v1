@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import CustomLoginView, LogoutGetAllowedView
+from accounts.api_views import CustomLoginView, LogoutGetAllowedView
 from . import web_views
 from orders.web_views import customer_dashboard_view  # for customer dashboard
 

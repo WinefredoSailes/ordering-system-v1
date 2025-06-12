@@ -85,6 +85,8 @@ class Trip(models.Model):
     status = models.CharField(max_length=20, choices=TRIP_STATUS_CHOICES, default='scheduled')
     remarks = models.TextField(blank=True, null=True)
     is_completed = models.BooleanField(default=False)  # ✅ Add this
+    assigned_at = models.DateTimeField(auto_now_add=True)
+
     
     def __str__(self):
         return f"Trip #{self.id} - {self.tanker.name} by {self.driver.username}"

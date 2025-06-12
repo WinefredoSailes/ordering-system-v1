@@ -28,5 +28,7 @@ class CustomLoginView(LoginView):
             return reverse_lazy('accounts:cashier_dashboard')
         elif role == 'maintenance':
             return reverse_lazy('accounts:maintenance_dashboard')
+        elif role == 'hauling':
+            return reverse_lazy('accounts:hauling_dashboard')
         else:
             return reverse_lazy('accounts:role_redirect')  # fallback

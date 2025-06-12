@@ -103,9 +103,10 @@ class DeliveryProofForm(forms.ModelForm):
         fields = ['delivery_proof']
 
 
+
 class TripCreationForm(forms.ModelForm):
     orders = forms.ModelMultipleChoiceField(
-        queryset=Order.objects.filter(delivery_status='pending'),
+        queryset=Order.objects.none(),  # Start empty
         widget=forms.CheckboxSelectMultiple,
         required=True,
         label='Select Orders'
@@ -114,3 +115,7 @@ class TripCreationForm(forms.ModelForm):
     class Meta:
         model = Trip
         fields = ['tanker', 'driver', 'orders']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['orders'].queryset = Order.objects.filter(is_delivered=False, trips__isnull=True)

@@ -29,6 +29,7 @@ urlpatterns = [
     
     
     path('hauling/create-trip/', web_views.create_trip_view, name='hauling_create_trip'),
+    path('ajax/get-orders-by-tanker/', web_views.get_orders_by_tanker, name='get_orders_by_tanker'),
 
 
 ]

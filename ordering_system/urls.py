@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import path, include
-from accounts.views import LogoutGetAllowedView, CustomLoginView  # ✅ Updated
+from accounts.api_views import LogoutGetAllowedView, CustomLoginView  # ✅ Updated
 from accounts import web_views
 from django.conf import settings
 from django.conf.urls.static import static

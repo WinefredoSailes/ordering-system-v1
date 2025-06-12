@@ -10,6 +10,8 @@ from .forms import PaymentProofForm, OrderCreateForm, DeliveryProofForm, TripCre
 from django.views.decorators.http import require_POST
 from accounts.utils import role_required
 from django.contrib.auth import get_user_model
+from django.http import JsonResponse
+from django.forms.models import model_to_dict
 
 
 class OrderCreateForm(forms.Form):
@@ -146,22 +148,6 @@ def customer_dashboard_view(request):
     return render(request, 'orders/customer/customer_dashboard.html', context)
 
 
-# # @role_required('cashier')
-# def cashier_dashboard_view(request):
-#     status_filter = request.GET.get('status', '')
-#     orders = Order.objects.all().order_by('-order_date')
-
-#     if status_filter == 'delivered':
-#         orders = orders.filter(is_delivered=True)
-#     elif status_filter == 'undelivered':
-#         orders = orders.filter(is_delivered=False)
-#     elif status_filter == 'cancelled':
-#         orders = orders.filter(status__in=['rejected', 'expired'])
-
-#     return render(request, 'orders/cashier/cashier_dashboard.html', {
-#         'orders': orders,
-#         'status_filter': status_filter,
-#     })
 
 @role_required('cashier')
 def verify_payment(request, order_id):
@@ -236,20 +222,38 @@ def confirm_delivery_view(request, trip_id):
     })
 
 User = get_user_model()
-
 @role_required('hauling')
 def create_trip_view(request):
-    # Get all tankers
-    tankers = Tanker.objects.all()
+    if request.method == 'POST':
+        form = TripCreationForm(request.POST)
+        if form.is_valid():
+            trip = form.save(commit=False)
+            trip.assigned_by = request.user  # Optional: track who created the trip
+            trip.assigned_at = timezone.now()
+            trip.status = 'active'
+            trip.save()
+            form.save_m2m()  # Save the many-to-many orders
 
-    # Get all orders that are not yet delivered or part of a trip
+            # Lock all included orders
+            for order in form.cleaned_data['orders']:
+                order.trips.add(trip)
+                order.locked = True
+                order.save()
+
+            messages.success(request, "Trip created and orders assigned successfully.")
+            return redirect('accounts:hauling_dashboard')
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = TripCreationForm()
+
+    tankers = Tanker.objects.all()
     pending_orders = Order.objects.filter(is_delivered=False, trips__isnull=True)
 
-    # Annotate each tanker with how many compartments are already occupied
+    # Build tanker data
     tanker_data = []
     for tanker in tankers:
         compartments = range(1, tanker.compartments.count() + 1)
-        # Find how many compartments have a pending order for this tanker
         filled = [
             order.compartment.compartment_number
             for order in pending_orders.filter(tanker=tanker)
@@ -262,10 +266,29 @@ def create_trip_view(request):
         }
         tanker_data.append(status)
 
-    context = {
-        'form': None,  # placeholder for trip creation form if you're planning to add one later
+    return render(request, 'orders/hauling/create_trip.html', {
+        'form': form,
         'tanker_data': tanker_data,
         'pending_orders': pending_orders,
-    }
+    })
 
-    return render(request, 'orders/hauling/create_trip.html', context)
+@login_required
+def get_orders_by_tanker(request):
+    tanker_id = request.GET.get('tanker_id')
+    if not tanker_id:
+        return JsonResponse({'error': 'No tanker ID provided.'}, status=400)
+
+    orders = Order.objects.filter(
+        is_delivered=False,
+        trips__isnull=True,
+        tanker_id=tanker_id
+    )
+
+    data = [
+        {
+            'id': order.id,
+            'label': f"{order.customer.username} - Compartment {order.compartment.compartment_number} - {order.fuel_type} - {order.quantity}L"
+        }
+        for order in orders
+    ]
+    return JsonResponse({'orders': data})
