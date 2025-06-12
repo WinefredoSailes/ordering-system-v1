@@ -1,6 +1,8 @@
 from django import forms
-from .models import Order
+from .models import Order, Trip
 from django.db.models import Sum
+from tankers.models import Tanker
+from accounts.models import User  #
 
 QUANTITY_CHOICES = [
     (500, '500 liters'),
@@ -99,3 +101,16 @@ class DeliveryProofForm(forms.ModelForm):
     class Meta:
         model = Order
         fields = ['delivery_proof']
+
+
+class TripCreationForm(forms.ModelForm):
+    orders = forms.ModelMultipleChoiceField(
+        queryset=Order.objects.filter(delivery_status='pending'),
+        widget=forms.CheckboxSelectMultiple,
+        required=True,
+        label='Select Orders'
+    )
+
+    class Meta:
+        model = Trip
+        fields = ['tanker', 'driver', 'orders']

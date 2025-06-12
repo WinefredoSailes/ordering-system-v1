@@ -9,12 +9,10 @@ from orders.models import Order, Trip
 @login_required
 def role_redirect_view(request):
     role_redirect_map = {
-        'customer': 'accounts:customer_dashboard',
-        # 'driver': 'driver_dashboard',
-        # 'cashier': 'cashier_dashboard',
-        # 'admin': 'admin_dashboard',
-        # 'maintenance': 'maintenance_dashboard',
-        # 'hauling': 'hauling_dashboard',
+        'customer': 'orders:customer_dashboard',
+        'driver': 'orders:driver_dashboard',
+        'cashier': 'accounts:cashier_dashboard',
+        'hauling': 'accounts:hauling_dashboard',
     }
     return redirect(role_redirect_map.get(request.user.role, 'home'))
 
@@ -86,3 +84,8 @@ def cashier_dashboard(request):
         'status_filter': status_filter,
     }
     return render(request, 'orders/cashier/cashier_dashboard.html', context)
+
+
+@role_required('hauling')
+def hauling_dashboard(request):
+    return render(request, 'orders/hauling/hauling_dashboard.html')

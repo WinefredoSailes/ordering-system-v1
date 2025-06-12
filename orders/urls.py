@@ -26,5 +26,9 @@ urlpatterns = [
 
     path('driver/', web_views.driver_dashboard_view, name='driver_dashboard'),
     path('driver/confirm-delivery/<int:trip_id>/', web_views.confirm_delivery_view, name='confirm_delivery'),
+    
+    
+    path('hauling/create-trip/', web_views.create_trip_view, name='hauling_create_trip'),
+
 
 ]

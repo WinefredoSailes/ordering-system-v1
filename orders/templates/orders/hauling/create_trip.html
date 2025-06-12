@@ -1,0 +1,83 @@
+<div class="logout-btn">
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+</div>
+
+<h2>Create Trip</h2>
+
+<!-- You can add your trip creation form here later -->
+<form method="post">
+    {% csrf_token %}
+    {% if form %}
+        {{ form.as_p }}
+        <button type="submit">Create Trip</button>
+    {% endif %}
+</form>
+
+<hr>
+
+<h3>Available Tankers</h3>
+{% for entry in tanker_data %}
+    <div class="card mb-3 p-3 border">
+        <h4>{{ entry.tanker.name }} ({{ entry.tanker.plate_number }})</h4>
+        <p>Total Compartments: {{ entry.tanker.compartments }}</p>
+        <p>Filled Compartments: {{ entry.filled_compartments|length }}</p>
+        <p>Status: 
+            {% if entry.is_full %}
+                <span class="text-danger">Full</span>
+            {% else %}
+                <span class="text-success">Has {{ entry.empty_compartments|length }} available</span>
+            {% endif %}
+        </p>
+    </div>
+{% empty %}
+    <p>No tankers available.</p>
+{% endfor %}
+
+<hr>
+
+<h3>Pending Orders</h3>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Customer</th>
+            <th>Tanker</th>
+            <th>Compartment</th>
+            <th>Fuel Type</th>
+            <th>Quantity</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in pending_orders %}
+            <tr>
+                <td>{{ order.customer.username }}</td>
+                <td>{{ order.tanker.name }}</td>
+                <td>{{ order.compartment_number }}</td>
+                <td>{{ order.fuel_type }}</td>
+                <td>{{ order.quantity }}</td>
+                <td>
+                    {% if order.trips %}
+                        Assigned to trip
+                    {% else %}
+                        Pending
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6">No pending orders.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'accounts:hauling_dashboard' %}">← Back to Dashboard</a>
+
+{% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+            <li>{{ message }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}

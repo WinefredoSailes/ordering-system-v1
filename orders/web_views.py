@@ -6,9 +6,10 @@ from django.db.models import Sum
 from django.contrib import messages
 from django import forms
 from django.utils import timezone
-from .forms import PaymentProofForm, OrderCreateForm, DeliveryProofForm
+from .forms import PaymentProofForm, OrderCreateForm, DeliveryProofForm, TripCreationForm
 from django.views.decorators.http import require_POST
 from accounts.utils import role_required
+from django.contrib.auth import get_user_model
 
 
 class OrderCreateForm(forms.Form):
@@ -233,3 +234,38 @@ def confirm_delivery_view(request, trip_id):
         'trip': trip,
         'order': order,
     })
+
+User = get_user_model()
+
+@role_required('hauling')
+def create_trip_view(request):
+    # Get all tankers
+    tankers = Tanker.objects.all()
+
+    # Get all orders that are not yet delivered or part of a trip
+    pending_orders = Order.objects.filter(is_delivered=False, trips__isnull=True)
+
+    # Annotate each tanker with how many compartments are already occupied
+    tanker_data = []
+    for tanker in tankers:
+        compartments = range(1, tanker.compartments.count() + 1)
+        # Find how many compartments have a pending order for this tanker
+        filled = [
+            order.compartment.compartment_number
+            for order in pending_orders.filter(tanker=tanker)
+        ]
+        status = {
+            'tanker': tanker,
+            'filled_compartments': filled,
+            'is_full': len(filled) == tanker.compartments,
+            'empty_compartments': [c for c in compartments if c not in filled],
+        }
+        tanker_data.append(status)
+
+    context = {
+        'form': None,  # placeholder for trip creation form if you're planning to add one later
+        'tanker_data': tanker_data,
+        'pending_orders': pending_orders,
+    }
+
+    return render(request, 'orders/hauling/create_trip.html', context)

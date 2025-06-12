@@ -9,46 +9,46 @@
 
 <h2>Driver Dashboard</h2>
 
-<pre>
-Logged in: {{ request.user.username }} (ID: {{ request.user.id }})
-TRIPS: {{ trips }}
-TRIP COUNT: {{ trips|length }}
-</pre>
+<p><strong>Logged in:</strong> {{ request.user.username }} (ID: {{ request.user.id }})</p>
+<p><strong>Trip Count:</strong> {{ trips|length }}</p>
 
 {% if trips %}
     {% for trip in trips %}
-        <h3 style="margin-top: 30px;">Round #{{ trip.id }} - Tanker: {{ trip.tanker.name }} ({{ trip.status|capfirst }})</h3>
+        <div class="trip-section" style="margin-top: 40px; padding: 15px; border: 1px solid #ccc; border-radius: 10px;">
+            <h3>🚛 Round #{{ trip.id }} — Tanker: {{ trip.tanker.name }} <span style="font-weight: normal;">({{ trip.status|capfirst }})</span></h3>
+            <p><strong>Start:</strong> {{ trip.start_time|default:"—" }} | <strong>End:</strong> {{ trip.end_time|default:"—" }}</p>
 
-        <table border="1" cellspacing="0" cellpadding="6" style="width: 100%; margin-bottom: 20px;">
-            <thead>
-                <tr>
-                    <th>Order ID</th>
-                    <th>Fuel Type</th>
-                    <th>Quantity</th>
-                    <th>Delivery Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for order in trip.orders.all %}
+            <table border="1" cellspacing="0" cellpadding="6" style="width: 100%; margin-top: 10px;">
+                <thead style="background-color: #f3f3f3;">
                     <tr>
-                        <td>{{ order.id }}</td>
-                        <td>{{ order.fuel_type }}</td>
-                        <td>{{ order.quantity }}</td>
-                        <td>{{ order.delivery_status }}</td>
-                        <td>
-                            {% if order.delivery_status != 'delivered' %}
-                                <a href="{% url 'orders:confirm_delivery' trip.id %}?order_id={{ order.id }}">Confirm Delivery</a>
-                            {% else %}
-                                Delivered
-                            {% endif %}
-                        </td>
+                        <th>Order ID</th>
+                        <th>Fuel Type</th>
+                        <th>Quantity</th>
+                        <th>Delivery Status</th>
+                        <th>Action</th>
                     </tr>
-                {% empty %}
-                    <tr><td colspan="5">No orders assigned to this trip.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for order in trip.orders.all %}
+                        <tr>
+                            <td>{{ order.id }}</td>
+                            <td>{{ order.fuel_type }}</td>
+                            <td>{{ order.quantity }}</td>
+                            <td>{{ order.delivery_status|capfirst }}</td>
+                            <td>
+                                {% if order.delivery_status != 'delivered' %}
+                                    <a href="{% url 'orders:confirm_delivery' trip.id %}?order_id={{ order.id }}">✅ Confirm Delivery</a>
+                                {% else %}
+                                    ✔️ Delivered
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" style="text-align: center;">No orders assigned to this trip.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% endfor %}
 {% else %}
     <p>No assigned deliveries yet.</p>
