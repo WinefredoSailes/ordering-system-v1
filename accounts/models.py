@@ -24,7 +24,3 @@ class User(AbstractUser):
     def __str__(self):
         return f"{self.username} ({self.role})"
 
-# http://localhost:8000/api/users/
-# http://localhost:8000/api/orders/
-# http://localhost:8000/api/trips/
-# http://localhost:8000/api/tankers/
