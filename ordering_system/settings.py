@@ -26,8 +26,11 @@ SECRET_KEY = 'django-insecure-s&i62sup5xn&+-77otj-_214bc^$0_=+n3#w)gmr9*1$0sld0l
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost',
+    '192.168.1.8',  # Replace with your actual IP if it's different
+]
 
 # Application definition
 
@@ -45,9 +48,19 @@ INSTALLED_APPS = [
     'accounts',
     # 'deliveries',
     'rest_framework',
+    'rest_framework.authtoken',
+
     'corsheaders',
 
 ]
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ],
+}
+
+
 
 AUTH_USER_MODEL = 'accounts.User'
 

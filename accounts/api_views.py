@@ -5,6 +5,20 @@ from django.urls import reverse_lazy
 from .models import User
 from .serializers import UserSerializer
 
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def current_user_info(request):
+    user = request.user
+    return Response({
+        'username': user.username,
+        'role': user.role,
+    })
+
+
 # === DRF User ViewSet ===
 class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all()

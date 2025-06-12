@@ -22,6 +22,8 @@ urlpatterns = [
     path('dashboard/customer/tankers/', include(('tankers.urls', 'tankers'), namespace='tankers')),
     path('dashboard/customer/orders/', include(('orders.urls', 'orders'), namespace='orders')),
     path('api/', include('ordering_system.api_urls')),
+    
+    path('api/', include('accounts.urls')),  # make sure this line is present
 ]
 
 if settings.DEBUG:

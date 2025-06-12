@@ -1,11 +1,23 @@
-from django.urls import path
+from django.urls import path, include
 from accounts.api_views import CustomLoginView, LogoutGetAllowedView
 from . import web_views
 from orders.web_views import customer_dashboard_view  # for customer dashboard
 
+from rest_framework.routers import DefaultRouter
+from .api_views import UserViewSet, current_user_info  
+
 app_name = 'accounts'
 
+router = DefaultRouter()
+router.register(r'users', UserViewSet, basename='user')
+
 urlpatterns = [
+    
+    path('user/', current_user_info),  # <-- this is what your frontend calls
+    path('', include(router.urls)),
+    
+    path('', include('accounts.api_urls')), 
+    
     path('login/', CustomLoginView.as_view(), name='login'),
     path('logout/', LogoutGetAllowedView.as_view(), name='logout'),
 

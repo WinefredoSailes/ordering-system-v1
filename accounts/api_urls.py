@@ -1,8 +1,10 @@
-# accounts/api_urls.py
+from django.urls import path
+from .api_views import UserViewSet, current_user_info
 from rest_framework.routers import DefaultRouter
-from .api_views import UserViewSet
 
 router = DefaultRouter()
 router.register(r'users', UserViewSet, basename='user')
 
-urlpatterns = router.urls
+urlpatterns = [
+    path('user/', current_user_info, name='current_user_info'),  # This is what your frontend calls
+] + router.urls
