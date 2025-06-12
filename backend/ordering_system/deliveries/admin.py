@@ -7,15 +7,16 @@ from .models import Delivery
 class DeliveryAdmin(admin.ModelAdmin):
     list_display = (
         'order',
+        'tanker',
         'delivered_by',
         'delivery_status',
         'completed',
         'driver_receipt_preview',
         'customer_receipt_preview',
     )
-    list_filter = ('delivery_status', 'completed')
-    search_fields = ('order__id', 'delivered_by__username')
-    readonly_fields = ('order', 'driver_receipt_preview', 'customer_receipt_preview')
+    list_filter = ('delivery_status', 'completed', 'tanker')
+    search_fields = ('order__id', 'delivered_by__username', 'tanker_name')
+    readonly_fields = ('order', 'driver_receipt_preview', 'customer_receipt_preview', 'tanker')
     actions = ['mark_completed', 'reset_status']
 
     def driver_receipt_preview(self, obj):
