@@ -12,4 +12,4 @@ class TankerAdmin(admin.ModelAdmin):
 @admin.register(Compartment)
 class CompartmentAdmin(admin.ModelAdmin):
     list_display = ['id', 'tanker', 'compartment_number', 'capacity', 'is_full']
-    list_filter = ['is_full', 'tanker']
+    list_filter = [ 'tanker']
