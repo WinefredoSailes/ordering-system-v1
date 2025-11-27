@@ -1,14 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
-  TextInput,
   Button,
+  ActivityIndicator,
   Alert,
   StyleSheet,
-  ActivityIndicator,
 } from 'react-native';
-import { RadioButton } from 'react-native-paper';
 import RNPickerSelect from 'react-native-picker-select';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import type { OrderFormRouteProp } from '../../navigation/types';
@@ -33,22 +31,21 @@ export default function OrderFormScreen() {
     { label: 'Regular', value: 'regular' },
   ];
 
-  const handleSubmit = async () => {
+  const quantityOptions = [500, 1000, 1500, 2000]
+    .filter(qty => qty <= remaining)
+    .map(qty => ({ label: `${qty}`, value: `${qty}` }));
+
+  /** SAFE SUBMIT ORDER */
+  const handleSubmit = useCallback(async () => {
     const numericQuantity = parseFloat(quantity);
-
     if (isNaN(numericQuantity) || numericQuantity <= 0) {
-      Alert.alert('Invalid Quantity', 'Please enter a valid number.');
-      return;
+      return Alert.alert('Invalid Quantity', 'Please enter a valid number.');
     }
-
     if (numericQuantity > remaining) {
-      Alert.alert('Quantity Exceeds Capacity', `Only ${remaining}L available.`);
-      return;
+      return Alert.alert('Quantity Exceeds Capacity', `Only ${remaining}L available.`);
     }
-
     if (!selectedFuel) {
-      Alert.alert('Missing Fuel Type', 'Please select a fuel type.');
-      return;
+      return Alert.alert('Missing Fuel Type', 'Please select a fuel type.');
     }
 
     const orderPayload: OrderPayload = {
@@ -58,32 +55,28 @@ export default function OrderFormScreen() {
       quantity: numericQuantity,
     };
 
+    let isMounted = true;
     try {
       setIsSubmitting(true);
       const result = await submitOrder(orderPayload);
-      console.log('Order submitted:', result);
-      Alert.alert('Order Submitted', 'Your order has been placed successfully.');
+      if (!isMounted) return;
+      Alert.alert('Order Submitted', `Order #${result.id} placed successfully.`);
       navigation.goBack();
-    } catch (error) {
-      console.error('Order error:', error);
-      Alert.alert('Error', 'Failed to submit order. Please try again.');
+    } catch (error: any) {
+      if (!isMounted) return;
+      console.error('submitOrder failed', error);
+      Alert.alert('Error', error.message || 'Failed to submit order.');
     } finally {
-      setIsSubmitting(false);
-    } // End of try-catch
-  };
-  const quantityOptions = [500, 1000, 1500, 2000]
-    .filter(qty => qty <= remaining)
-    .map(qty => ({ label: `${qty}`, value: `${qty}` })); // Generate quantity options based on remaining capacity
-
-  useEffect(() => {
-    if (quantityOptions.length === 1) {
-      setQuantity(quantityOptions[0].value);
-    } else if (!quantityOptions.some(opt => opt.value === quantity)) {
-      setQuantity('');
+      if (isMounted) setIsSubmitting(false);
     }
-  }, [quantityOptions]); // Update quantity state based on available options
-  // Automatically select the only available quantity option
+    return () => { isMounted = false; };
+  }, [quantity, selectedFuel, tankerId, compartment.id, remaining, navigation]);
 
+  /** AUTO SELECT QUANTITY IF ONLY ONE OPTION */
+  useEffect(() => {
+    if (quantityOptions.length === 1) setQuantity(quantityOptions[0].value);
+    else if (!quantityOptions.some(opt => opt.value === quantity)) setQuantity('');
+  }, [quantityOptions, quantity]);
 
   return (
     <View style={styles.container}>
@@ -104,10 +97,7 @@ export default function OrderFormScreen() {
         value={selectedFuel}
         placeholder={{ label: 'Select fuel type...', value: null }}
         items={fuelTypes}
-        style={{
-          inputIOS: styles.input,
-          inputAndroid: styles.input,
-        }}
+        style={{ inputIOS: styles.input, inputAndroid: styles.input }}
         disabled={isSubmitting}
       />
 
@@ -117,12 +107,8 @@ export default function OrderFormScreen() {
         value={quantity}
         placeholder={{ label: 'Select quantity...', value: '' }}
         items={quantityOptions}
-        style={{
-          inputIOS: styles.input,
-          inputAndroid: styles.input,
-        }}
+        style={{ inputIOS: styles.input, inputAndroid: styles.input }}
         disabled={isSubmitting}
-
       />
 
       {quantityOptions.length === 0 && (
@@ -130,7 +116,6 @@ export default function OrderFormScreen() {
           No available quantity options. Remaining capacity is too low.
         </Text>
       )}
-
 
       {isSubmitting ? (
         <ActivityIndicator size="large" color={Colors.primary} style={{ marginTop: 20 }} />
@@ -141,7 +126,6 @@ export default function OrderFormScreen() {
           onPress={handleSubmit}
           disabled={isSubmitting || quantityOptions.length === 0}
         />
-
       )}
     </View>
   );
@@ -149,31 +133,8 @@ export default function OrderFormScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, backgroundColor: Colors.background },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    color: Colors.textDark,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginTop: 12,
-    marginBottom: 4,
-    color: Colors.textDark,
-  },
-  infoText: {
-    fontSize: 14,
-    color: '#333',
-    marginBottom: 8,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 5,
-    padding: 10,
-    backgroundColor: '#fff',
-    color: Colors.textDark,
-    marginBottom: 10,
-  },
+  title: { fontSize: 22, fontWeight: 'bold', marginBottom: 20, color: Colors.textDark },
+  label: { fontSize: 14, fontWeight: '600', marginTop: 12, marginBottom: 4, color: Colors.textDark },
+  infoText: { fontSize: 14, color: '#333', marginBottom: 8 },
+  input: { borderWidth: 1, borderColor: Colors.border, borderRadius: 5, padding: 10, backgroundColor: '#fff', color: Colors.textDark, marginBottom: 10 },
 });

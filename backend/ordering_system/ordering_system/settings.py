@@ -30,7 +30,7 @@ DEBUG = True
 ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
-    '192.168.1.119',  # Replace with your actual IP if it's different
+    '192.168.1.20',  # Replace with your actual IP if it's different
     '*',  # Allow all hosts (not recommended for production)
 ]
 

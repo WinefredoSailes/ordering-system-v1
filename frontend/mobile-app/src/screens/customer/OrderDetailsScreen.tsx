@@ -1,24 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ActivityIndicator,
-  Button,
   Alert,
-  Pressable,
-  Image,
+  Button,
   ScrollView,
   RefreshControl,
+  Pressable,
+  Image,
 } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
 import { useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import { CustomerStackParamList } from '../../navigation/types';
 import { fetchOrderById, uploadPaymentProof } from '../../utils/api';
 import { Colors } from '../../constants/theme';
-import type { TextStyle } from 'react-native';
 import ImageViewing from 'react-native-image-viewing';
+import * as ImagePicker from 'expo-image-picker';
 import type { Order } from '../../types';
 
 type RouteProps = RouteProp<CustomerStackParamList, 'OrderDetailsScreen'>;
@@ -34,188 +33,112 @@ export default function OrderDetailsScreen() {
   const [paymentModalVisible, setPaymentModalVisible] = useState(false);
   const [deliveryModalVisible, setDeliveryModalVisible] = useState(false);
 
-  const loadOrder = async () => {
+  const loadOrder = useCallback(async () => {
+    let isMounted = true;
+    setLoading(true);
     try {
       const data = await fetchOrderById(orderId);
-      setOrder(data);
+      if (isMounted) setOrder(data);
     } catch (err) {
       console.error(err);
       Alert.alert('Error', 'Failed to load order details.');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (isMounted) setLoading(false);
+      if (isMounted) setRefreshing(false);
     }
-  };
-
-  useEffect(() => {
-    loadOrder();
+    return () => { isMounted = false; };
   }, [orderId]);
 
-  const onRefresh = () => {
+  useEffect(() => {
+    let isMounted = true;
+    (async () => {
+      setLoading(true);
+      try {
+        const data = await fetchOrderById(orderId);
+        if (isMounted) setOrder(data);
+      } catch (err) {
+        console.error(err);
+        Alert.alert('Error', 'Failed to load order details.');
+      } finally {
+        if (isMounted) setLoading(false);
+        if (isMounted) setRefreshing(false);
+      }
+    })();
+    return () => { isMounted = false; };
+  }, [orderId]);
+
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    loadOrder();
-  };
+    await loadOrder();
+    setRefreshing(false);
+  }, [loadOrder]);
 
-  const handleUploadProof = async () => {
+  const handleUploadProof = useCallback(async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert('Permission denied', 'Camera roll access is required.');
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      quality: 0.8,
-    });
-
+    if (!permission.granted) return Alert.alert('Permission denied', 'Camera roll access is required.');
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, quality: 0.8 });
     if (!result.canceled && result.assets?.length) {
       const image = result.assets[0];
       try {
         setUploading(true);
         await uploadPaymentProof(orderId, image.uri);
         Alert.alert('Success', 'Payment proof uploaded.');
-        setOrder((prev) =>
-          prev ? { ...prev, payment_proof: image.uri } : null
-        );
+        setOrder(prev => prev ? { ...prev, payment_proof: image.uri } : null);
       } catch (err) {
         console.error(err);
         Alert.alert('Upload failed', 'Try again later.');
-      } finally {
-        setUploading(false);
-      }
+      } finally { setUploading(false); }
     }
-  };
+  }, [orderId]);
 
-  const getFuelStyle = (fuelType: string): TextStyle => {
-    switch (fuelType.toLowerCase()) {
-      case 'diesel':
-        return { color: Colors.fuelDiesel, fontWeight: 'bold' };
-      case 'regular':
-        return { color: Colors.fuelRegular, fontWeight: 'bold' };
-      case 'premium':
-        return { color: Colors.fuelPremium, fontWeight: 'bold' };
-      default:
-        return { color: Colors.textDark };
-    }
-  };
-
-  if (loading || !order) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={Colors.primary} />
-        <Text style={styles.loadingText}>Loading order details...</Text>
-      </View>
-    );
-  }
+  if (loading || !order) return (
+    <View style={styles.centered}>
+      <ActivityIndicator size="large" color={Colors.primary} />
+      <Text style={styles.loadingText}>Loading order details...</Text>
+    </View>
+  );
 
   return (
     <ScrollView
       contentContainerStyle={styles.scrollContainer}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
       <View style={styles.container}>
         <Text style={styles.title}>Purchase Order #{order.id}</Text>
+        <Text>Fuel Type: {order.fuel_type.toUpperCase()}</Text>
+        <Text>Tanker: {order.tanker?.name || 'N/A'}</Text>
+        <Text>Compartment #: {order.compartment?.compartment_number || 'N/A'}</Text>
+        <Text>Quantity: {order.quantity} L</Text>
+        <Text>Order Date: {new Date(order.order_date).toLocaleString()}</Text>
+        <Text>Delivery Status: {order.delivery_status}</Text>
+        <Text>Payment Status: {order.status}</Text>
 
-        <Text style={styles.label}>
-          Fuel Type:{' '}
-          <Text style={[styles.value, getFuelStyle(order.fuel_type)]}>
-            {order.fuel_type.toUpperCase()}
-          </Text>
-        </Text>
-        {order.tanker && (
-          <Text style={styles.label}>
-            Tanker Assigned: <Text style={styles.value}>{order.tanker.name}</Text>
-          </Text>
-        )}
-
-        {order.compartment && (
-          <Text style={styles.label}>
-            Compartment #: <Text style={styles.value}>{order.compartment.compartment_number}</Text>
-          </Text>
-        )}
-
-
-        <Text style={styles.label}>
-          Quantity: <Text style={styles.value}>{order.quantity} L</Text>
-        </Text>
-
-        <Text style={styles.label}>
-          Order Date:{' '}
-          <Text style={styles.value}>
-            {new Date(order.order_date).toLocaleString()}
-          </Text>
-        </Text>
-
-        <Text style={styles.label}>
-          Delivery Status:{' '}
-          <Text style={styles.value}>{order.delivery_status}</Text>
-        </Text>
-
-        <Text style={styles.label}>
-          Payment Status: <Text style={styles.value}>{order.status}</Text>
-        </Text>
-
-        {/* Side-by-Side Proofs */}
         <View style={styles.proofsRow}>
-          {/* Payment Proof */}
           <View style={styles.proofContainer}>
-            <Text style={styles.label}>Payment Proof:</Text>
+            <Text>Payment Proof:</Text>
             {order.payment_proof ? (
               <>
                 <Pressable onPress={() => setPaymentModalVisible(true)}>
                   <Image source={{ uri: order.payment_proof }} style={styles.proofImage} />
                 </Pressable>
-                <ImageViewing
-                  images={[{ uri: order.payment_proof }]}
-                  imageIndex={0}
-                  visible={paymentModalVisible}
-                  onRequestClose={() => setPaymentModalVisible(false)}
-                  presentationStyle="fullScreen"
-                />
+                <ImageViewing images={[{ uri: order.payment_proof }]} imageIndex={0} visible={paymentModalVisible} onRequestClose={() => setPaymentModalVisible(false)} />
               </>
             ) : (
-              <Button
-                title={uploading ? 'Uploading...' : 'Upload Payment Proof'}
-                onPress={handleUploadProof}
-                disabled={uploading}
-                color={Colors.primary}
-              />
+              <Button title={uploading ? 'Uploading...' : 'Upload Payment Proof'} onPress={handleUploadProof} disabled={uploading} color={Colors.primary} />
             )}
           </View>
 
-          {/* Delivery Proof */}
           <View style={styles.proofContainer}>
-            <Text style={styles.label}>Delivery Proof:</Text>
+            <Text>Delivery Proof:</Text>
             {order.delivery_proof ? (
               <>
                 <Pressable onPress={() => setDeliveryModalVisible(true)}>
                   <Image source={{ uri: order.delivery_proof }} style={styles.proofImage} />
                 </Pressable>
-                <ImageViewing
-                  images={[{ uri: order.delivery_proof }]}
-                  imageIndex={0}
-                  visible={deliveryModalVisible}
-                  onRequestClose={() => setDeliveryModalVisible(false)}
-                  presentationStyle="fullScreen"
-                />
+                <ImageViewing images={[{ uri: order.delivery_proof }]} imageIndex={0} visible={deliveryModalVisible} onRequestClose={() => setDeliveryModalVisible(false)} />
               </>
-            ) : (
-              <Text style={styles.missingProofText}>Not uploaded</Text>
-            )}
+            ) : (<Text style={styles.missingProofText}>Not uploaded</Text>)}
           </View>
-        </View>
-
-        {/* Rating & Feedback */}
-        <View style={styles.ratingSection}>
-          <Text style={styles.label}>Rate This Delivery:</Text>
-          <View style={styles.starsRow}>
-            {[1, 2, 3, 4, 5].map((star) => (
-              <Text key={star} style={styles.star}>⭐</Text>
-            ))}
-          </View>
-          <Text style={styles.feedbackNote}>Feedback: This delivery was smooth and timely.</Text>
         </View>
       </View>
     </ScrollView>
@@ -223,80 +146,13 @@ export default function OrderDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-  scrollContainer: {
-    flexGrow: 1,
-    backgroundColor: Colors.background,
-  },
-  container: {
-    padding: 20,
-  },
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: Colors.background,
-  },
-  loadingText: {
-    marginTop: 10,
-    color: Colors.textDark,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    color: Colors.textDark,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.textDark,
-    marginTop: 10,
-  },
-  value: {
-    fontSize: 14,
-    color: Colors.textDark,
-  },
-  proofsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 10,
-    marginTop: 20,
-    flexWrap: 'wrap',
-  },
-  proofContainer: {
-    width: '48%',
-  },
-  proofImage: {
-    width: '100%',
-    height: 200,
-    marginTop: 10,
-    borderRadius: 10,
-    resizeMode: 'cover',
-    borderColor: Colors.border,
-    borderWidth: 1,
-  },
-  missingProofText: {
-    fontStyle: 'italic',
-    color: '#888',
-    marginTop: 10,
-  },
-  ratingSection: {
-    marginTop: 30,
-    paddingVertical: 20,
-    borderTopWidth: 1,
-    borderColor: Colors.border,
-  },
-  starsRow: {
-    flexDirection: 'row',
-    marginTop: 10,
-  },
-  star: {
-    fontSize: 28,
-    marginRight: 8,
-  },
-  feedbackNote: {
-    marginTop: 10,
-    fontStyle: 'italic',
-    color: '#888',
-  },
+  scrollContainer: { flexGrow: 1, backgroundColor: Colors.background },
+  container: { padding: 20 },
+  centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.background },
+  loadingText: { marginTop: 10, color: Colors.textDark },
+  title: { fontSize: 22, fontWeight: 'bold', marginBottom: 20, color: Colors.textDark },
+  proofsRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, marginTop: 20, flexWrap: 'wrap' },
+  proofContainer: { width: '48%' },
+  proofImage: { width: '100%', height: 200, marginTop: 10, borderRadius: 10, resizeMode: 'cover', borderColor: Colors.border, borderWidth: 1 },
+  missingProofText: { fontStyle: 'italic', color: '#888', marginTop: 10 },
 });

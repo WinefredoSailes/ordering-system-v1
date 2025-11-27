@@ -3,23 +3,43 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.db import transaction
 from django.utils import timezone
+
+from accounts.models import User
 from .models import Order, Trip
 from .serializers import OrderSerializer, TripSerializer
-
+from rest_framework.parsers import MultiPartParser, FormParser
 
 class OrderViewSet(viewsets.ModelViewSet):
     queryset = Order.objects.all()
     serializer_class = OrderSerializer
+    parser_classes = [MultiPartParser, FormParser] 
 
     @transaction.atomic
     def perform_create(self, serializer):
         """
-        Reserve capacity in the chosen compartment when creating an order.
-        Wrapped in a transaction to avoid race conditions.
+        1. Auto-assign customer depending on user role
+        2. Reserve compartment capacity atomically
         """
+        user = self.request.user
+
+        # Determine customer to attach
+        if user.role == "customer":
+            customer = user
+
+        elif user.role in ["hauling", "admin"]:
+            customer_id = self.request.data.get("customer_id")
+            if not customer_id:
+                raise serializers.ValidationError({"customer_id": "This field is required."})
+            customer = User.objects.get(id=customer_id)
+
+        else:
+            raise serializers.ValidationError({"error": "You are not allowed to create orders."})
+
+        # Extract compartment & quantity from validated data
         compartment = serializer.validated_data["compartment"]
         quantity = serializer.validated_data["quantity"]
 
+        # Capacity check
         if quantity > compartment.remaining_capacity():
             raise serializers.ValidationError("Not enough capacity in compartment.")
 
@@ -27,7 +47,8 @@ class OrderViewSet(viewsets.ModelViewSet):
         compartment.current_filled += quantity
         compartment.save(update_fields=["current_filled"])
 
-        serializer.save(status="pending")
+        # Save order with correct customer and initial status
+        serializer.save(customer=customer, status="pending")
 
     @action(detail=True, methods=["post"])
     def approve_payment(self, request, pk=None):
@@ -78,6 +99,21 @@ class OrderViewSet(viewsets.ModelViewSet):
 
         return Response({"status": "Order marked as delivered"})
 
+    @action(detail=True, methods=["post"], url_path="upload-proof")
+    def upload_proof(self, request, pk=None):
+        """
+        Upload payment proof for the order.
+        Expects 'payment_proof' in form-data.
+        """
+        order = self.get_object()
+        proof = request.FILES.get("payment_proof")
+        if not proof:
+            return Response({"error": "No file provided"}, status=400)
+
+        order.payment_proof = proof
+        order.save(update_fields=["payment_proof"])
+
+        return Response({"status": "Payment proof uploaded"})
 
 class TripViewSet(viewsets.ModelViewSet):
     queryset = Trip.objects.all()
